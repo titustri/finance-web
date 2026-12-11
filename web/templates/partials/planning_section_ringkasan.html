@@ -1,0 +1,14 @@
+<div id="section-{{.ID}}-ringkasan" class="mt-4" {{if .OOB}}hx-swap-oob="true"{{end}}>
+    {{with .Ringkasan}}
+    {{if .Grup}}
+    {{template "planning_donut.html" .}}
+    {{else}}
+    <p class="text-small text-muted">Pemasukan {{rupiah .Pemasukan}} · Rencana {{rupiah .Total}} · Sisa <span class="{{if .Over}}text-error{{end}}">{{if .Over}}−{{rupiah .Lebih}}{{else}}{{rupiah .Sisa}}{{end}}</span></p>
+    {{end}}
+    {{if .Over}}<div class="alert alert-error mt-3" role="alert">Rencana melebihi pemasukan {{rupiah .Lebih}}</div>{{end}}
+    {{end}}
+</div>
+{{if .OOB}}
+<p hx-swap-oob="innerHTML:#section-{{.ID}}-total">{{rupiah .Ringkasan.Total}}</p>
+{{range .Ringkasan.Grup}}<span hx-swap-oob="innerHTML:#section-{{$.ID}}-total-{{.Grup}}">{{rupiah .Total}}</span>{{end}}
+{{end}}

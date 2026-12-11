@@ -1,0 +1,20 @@
+<h2 id="modal-judul" class="text-h2">{{if .ID}}Edit template{{else}}Tambah template{{end}}</h2>
+<form class="mt-6 space-y-4" hx-disabled-elt="find button[type='submit']" {{if .ID}}hx-put="/planning/template/{{.ID}}"{{else}}method="post" action="/planning/template" hx-post="/planning/template"{{end}}>
+    <div>
+        <label class="label" for="nama">Nama template</label>
+        <input class="input" id="nama" name="nama" value="{{.Nama}}" maxlength="100" placeholder="Normal" required>
+    </div>
+    <fieldset>
+        <legend class="label">Tipe</legend>
+        <div class="segmented">
+            <label><input type="radio" name="tipe" value="bulanan" {{if ne .Tipe "event"}}checked{{end}}>Bulanan</label>
+            <label><input type="radio" name="tipe" value="event" {{if eq .Tipe "event"}}checked{{end}}>Event</label>
+        </div>
+        <p class="mt-1 text-small text-muted">Item template event tanpa grup (pengeluaran atau transfer). Tipe tidak bisa diganti setelah template punya item.</p>
+    </fieldset>
+    <div id="pesan-form">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end gap-2">
+        <a href="/planning/template{{if .ID}}/{{.ID}}{{end}}" class="btn btn-secondary" data-tutup-modal>Batal</a>
+        <button type="submit" class="btn btn-primary"><span class="label-idle">Simpan</span><span class="label-loading">Menyimpan...</span></button>
+    </div>
+</form>

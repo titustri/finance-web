@@ -1,0 +1,55 @@
+<h2 id="modal-judul" class="text-h2">{{if .ID}}Edit item{{else}}Tambah item{{end}}</h2>
+<form class="form-item-planning mt-6 space-y-4" hx-disabled-elt="find button[type='submit']" {{if .ID}}hx-put="{{.Aksi}}" hx-target="{{.Target}}" hx-swap="outerHTML"{{else}}method="post" action="{{.Aksi}}" hx-post="{{.Aksi}}"{{end}}>
+    <div>
+        <label class="label" for="nama">Nama item</label>
+        <input class="input" id="nama" name="nama" value="{{.Nama}}" maxlength="100" placeholder="Bayar kontrakan" required>
+    </div>
+    {{if not .Event}}
+    {{/* Grup hanya untuk item bulanan; item event (F17) tanpa grup. */}}
+    <fieldset>
+        <legend class="label">Grup</legend>
+        <div class="segmented">
+            <label><input type="radio" name="grup" value="living" {{if eq .Grup "living"}}checked{{end}} required>Living</label>
+            <label><input type="radio" name="grup" value="playing" {{if eq .Grup "playing"}}checked{{end}}>Playing</label>
+            <label><input type="radio" name="grup" value="saving" {{if eq .Grup "saving"}}checked{{end}}>Saving</label>
+        </div>
+    </fieldset>
+    {{end}}
+    <fieldset>
+        <legend class="label">Jenis realisasi</legend>
+        <div class="segmented">
+            <label><input type="radio" name="jenis" value="pengeluaran" {{if ne .Jenis "transfer"}}checked{{end}}>Pengeluaran</label>
+            <label><input type="radio" name="jenis" value="transfer" {{if eq .Jenis "transfer"}}checked{{end}}>Transfer</label>
+        </div>
+    </fieldset>
+    {{/* Bukan required: field yang disembunyikan CSS tetap divalidasi browser; validasi di server. */}}
+    <div class="field-kategori">
+        <label class="label" for="kategori_id">Kategori pengeluaran</label>
+        {{template "kategori_select.html" .PilihanKategori}}
+    </div>
+    <div class="field-rekening">
+        <label class="label" for="rekening_tujuan_id">Rekening tujuan</label>
+        <select class="input" id="rekening_tujuan_id" name="rekening_tujuan_id">
+            <option value="">Pilih rekening</option>
+            {{range .Rekening}}
+            <option value="{{.ID}}" {{if eq .ID $.RekeningTujuanID}}selected{{end}}>{{.NamaBank}}{{with .NamaRekening.String}} · {{.}}{{end}}</option>
+            {{end}}
+        </select>
+    </div>
+    <div>
+        <label class="label" for="nominal">Nominal rencana</label>
+        <div class="input-rp">
+            <span>Rp</span>
+            <input class="input" type="number" id="nominal" data-uang name="nominal" value="{{.Nominal}}" min="1" step="1" inputmode="numeric" required>
+        </div>
+    </div>
+    <div>
+        <label class="label" for="catatan">Catatan</label>
+        <input class="input" id="catatan" name="catatan" value="{{.Catatan}}" maxlength="255">
+    </div>
+    <div id="pesan-form">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end gap-2">
+        <a href="{{.BatalURL}}" class="btn btn-secondary" data-tutup-modal>Batal</a>
+        <button type="submit" class="btn btn-primary"><span class="label-idle">Simpan</span><span class="label-loading">Menyimpan...</span></button>
+    </div>
+</form>

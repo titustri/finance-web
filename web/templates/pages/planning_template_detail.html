@@ -1,0 +1,59 @@
+{{define "title"}}{{.Template.Nama}} · Template planning · Keuangan{{end}}
+{{define "menu-planning"}}aktif{{end}}
+{{define "content"}}
+{{$id := .Template.ID}}
+<a href="/planning/template" class="btn btn-sm btn-ghost">‹ Template</a>
+<div class="mt-2 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-2">
+        <h1 class="text-h1">{{.Template.Nama}}</h1>
+        {{if .Event}}<span class="chip chip-event">Event</span>{{else}}<span class="chip chip-bulanan">Bulanan</span>{{end}}
+        {{if .Template.IsDefault}}<span class="chip chip-baru">Default</span>{{end}}
+    </div>
+    <div class="flex flex-wrap gap-2">
+        {{if not (or .Event .Template.IsDefault)}}
+        <form method="post" action="/planning/template/{{$id}}/default" hx-post="/planning/template/{{$id}}/default" hx-disabled-elt="find button"><button type="submit" class="btn btn-sm btn-ghost">Jadikan default</button></form>
+        {{end}}
+        <form method="post" action="/planning/template/{{$id}}/duplikat" hx-post="/planning/template/{{$id}}/duplikat" hx-disabled-elt="find button"><button type="submit" class="btn btn-sm btn-secondary">Duplikat</button></form>
+        <a href="/planning/template/{{$id}}/edit" class="btn btn-sm btn-secondary" hx-get="/planning/template/{{$id}}/edit" hx-target="#modal-isi">Edit</a>
+        <button type="button" class="btn btn-sm btn-destructive" data-hapus-url="/planning/template/{{$id}}" data-hapus-target="#template-isi"
+            data-hapus-judul="Hapus template {{.Template.Nama}}?" data-hapus-teks="Template dan itemnya dihapus. Planning yang pernah disalin dari template ini tidak berubah.">Hapus</button>
+    </div>
+</div>
+<div id="pesan-template" class="mt-4">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+{{with .Form}}<dialog class="modal" open>{{template "template_form.html" .}}</dialog>{{end}}
+{{with .ItemForm}}<dialog class="modal" open>{{template "planning_item_form.html" .}}</dialog>{{end}}
+{{with .PemasukanForm}}<dialog class="modal" open>{{template "planning_pemasukan_form.html" .}}</dialog>{{end}}
+
+<div id="template-isi">
+    {{template "template_ringkasan.html" .Ringkasan}}
+    <section class="card mt-6">
+        {{template "planning_pemasukan_list.html" .PemasukanList}}
+    </section>
+
+    {{if .Event}}
+    <section class="mt-8">
+        <div class="flex justify-end">
+            <a class="btn btn-sm btn-secondary" href="/planning/template/{{$id}}/item/new" hx-get="/planning/template/{{$id}}/item/new" hx-target="#modal-isi">Tambah item</a>
+        </div>
+        <div id="template-item-list" class="list mt-4">
+            <p class="baris-kosong px-4 py-6 text-center text-body-sm text-muted">Belum ada item.</p>
+            {{range .Items}}{{template "template_item_row.html" .}}{{end}}
+        </div>
+    </section>
+    {{end}}
+    {{range .Grup}}
+    <section class="mt-8">
+        <div class="flex items-center justify-between gap-4">
+            <span class="chip chip-{{.Grup}}">{{.Judul}}</span>
+            <a class="btn btn-sm btn-secondary" href="/planning/template/{{$id}}/item/new?grup={{.Grup}}" hx-get="/planning/template/{{$id}}/item/new?grup={{.Grup}}" hx-target="#modal-isi">Tambah item</a>
+        </div>
+        <div id="template-grup-{{.Grup}}" class="list mt-4">
+            <p class="baris-kosong px-4 py-6 text-center text-body-sm text-muted">Belum ada item {{.Judul}}.</p>
+            {{range .Items}}{{template "template_item_row.html" .}}{{end}}
+        </div>
+    </section>
+    {{end}}
+</div>
+<script src="/static/chart.umd.min.js" defer></script>
+<script src="/static/charts.js" defer></script>
+{{end}}

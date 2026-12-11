@@ -1,0 +1,40 @@
+<h2 id="modal-judul" class="text-h2">{{if .ID}}Edit barang{{else}}Tambah barang{{end}}</h2>
+<form class="mt-6 space-y-4" hx-disabled-elt="find button[type='submit']" {{if .ID}}hx-put="{{.Aksi}}" hx-target="{{.Target}}" hx-swap="outerHTML"{{else}}method="post" action="{{.Aksi}}" hx-post="{{.Aksi}}"{{end}}>
+    <div>
+        <label class="label" for="nama">Nama barang</label>
+        <input class="input" id="nama" name="nama" value="{{.Nama}}" maxlength="150" placeholder="Kulkas 2 pintu" required>
+    </div>
+    <div class="grid grid-cols-[minmax(0,1fr)_7rem] gap-4">
+        <div>
+            <label class="label" for="harga">Harga satuan</label>
+            <div class="input-rp">
+                <span>Rp</span>
+                <input class="input" type="number" id="harga" data-uang name="harga" value="{{.Harga}}" min="1" max="1000000000000" step="1" inputmode="numeric" required>
+            </div>
+        </div>
+        <div>
+            <label class="label" for="jumlah">Jumlah</label>
+            <input class="input" type="number" id="jumlah" name="jumlah" value="{{.Jumlah}}" min="1" max="9999" step="1" inputmode="numeric" required>
+        </div>
+    </div>
+    <fieldset>
+        <legend class="label">Prioritas</legend>
+        <div class="segmented">
+            <label><input type="radio" name="prioritas" value="wajib" {{if ne .Prioritas "opsional"}}checked{{end}}>Wajib</label>
+            <label><input type="radio" name="prioritas" value="opsional" {{if eq .Prioritas "opsional"}}checked{{end}}>Opsional</label>
+        </div>
+    </fieldset>
+    <div>
+        <label class="label" for="url">Link toko</label>
+        <input class="input" type="url" id="url" name="url" value="{{.URL}}" maxlength="2048" placeholder="https://" inputmode="url">
+    </div>
+    <div>
+        <label class="label" for="catatan">Catatan</label>
+        <input class="input" id="catatan" name="catatan" value="{{.Catatan}}" maxlength="255">
+    </div>
+    <div id="pesan-form">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end gap-2">
+        <a href="{{.BatalURL}}" class="btn btn-secondary" data-tutup-modal>Batal</a>
+        <button type="submit" class="btn btn-primary"><span class="label-idle">Simpan</span><span class="label-loading">Menyimpan...</span></button>
+    </div>
+</form>

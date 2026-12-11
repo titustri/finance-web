@@ -1,0 +1,32 @@
+{{define "title"}}Template planning · Keuangan{{end}}
+{{define "menu-planning"}}aktif{{end}}
+{{define "content"}}
+<a href="/planning" class="btn btn-sm btn-ghost">‹ Planning</a>
+<div class="mt-2 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-h1">Template planning</h1>
+    <a href="/planning/template/new" class="btn btn-primary" hx-get="/planning/template/new" hx-target="#modal-isi">Tambah template</a>
+</div>
+<p class="mt-1 text-body-sm text-muted">Template bulanan untuk isi rutin tiap bulan (bisa satu jadi default), template event untuk kebutuhan seperti Lebaran.</p>
+{{with .Form}}<dialog class="modal" open>{{template "template_form.html" .}}</dialog>{{end}}
+{{if .Templates}}
+<div class="list mt-6">
+    {{range .Templates}}
+    <a href="/planning/template/{{.ID}}" class="list-baris">
+        <div class="min-w-0">
+            <p class="flex flex-wrap items-center gap-2 text-body-sm font-medium">{{.Nama}}
+                {{if eq .Tipe "event"}}<span class="chip chip-event">Event</span>{{else}}<span class="chip chip-bulanan">Bulanan</span>{{end}}
+                {{if .IsDefault}}<span class="chip chip-baru">Default</span>{{end}}
+            </p>
+            <p class="text-small text-muted">{{.JumlahItem}} item</p>
+        </div>
+        <p class="nominal font-semibold">{{rupiah .Pemasukan}}</p>
+    </a>
+    {{end}}
+</div>
+{{else}}
+<div class="card mt-6 text-center">
+    <p class="text-body text-muted">Belum ada template.</p>
+    <a href="/planning/template/new" class="btn btn-primary mt-4" hx-get="/planning/template/new" hx-target="#modal-isi">Tambah template</a>
+</div>
+{{end}}
+{{end}}

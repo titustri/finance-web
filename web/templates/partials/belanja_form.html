@@ -1,0 +1,19 @@
+<h2 id="modal-judul" class="text-h2">{{if .ID}}Edit plan belanja{{else}}Buat plan belanja{{end}}</h2>
+<form class="mt-6 space-y-4" hx-disabled-elt="find button[type='submit']" {{if .ID}}hx-put="/belanja/{{.ID}}" hx-swap="none"{{else}}method="post" action="/belanja" hx-post="/belanja"{{end}}>
+    <div>
+        <label class="label" for="nama">Nama plan</label>
+        <input class="input" id="nama" name="nama" value="{{.Nama}}" maxlength="100" placeholder="Belanja rumah baru" required>
+    </div>
+    <div>
+        <label class="label" for="budget">Budget</label>
+        <div class="input-rp">
+            <span>Rp</span>
+            <input class="input" type="number" id="budget" data-uang name="budget" value="{{.Budget}}" min="0" step="1" inputmode="numeric" required>
+        </div>
+    </div>
+    <div id="pesan-form">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end gap-2">
+        <a href="{{if .ID}}/belanja/{{.ID}}{{else}}/belanja{{end}}" class="btn btn-secondary" data-tutup-modal>Batal</a>
+        <button type="submit" class="btn btn-primary"><span class="label-idle">Simpan</span><span class="label-loading">Menyimpan...</span></button>
+    </div>
+</form>

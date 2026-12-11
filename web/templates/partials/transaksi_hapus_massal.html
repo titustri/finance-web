@@ -1,0 +1,50 @@
+<h2 id="modal-judul" class="text-h2">Hapus transaksi massal</h2>
+<form class="mt-6 space-y-4" method="post" action="/transaksi/hapus-massal" hx-post="/transaksi/hapus-massal" hx-target="#riwayat" hx-disabled-elt="find button[type='submit']">
+    {{/* Ganti pilihan -> modal dirender ulang dengan jumlah transaksi yang baru (tanpa JS tambahan). */}}
+    <div class="space-y-4" hx-get="/transaksi/hapus-massal" hx-trigger="change" hx-include="closest form" hx-target="#modal-isi">
+        <fieldset>
+            <legend class="label">Waktu</legend>
+            <div class="segmented">
+                <label><input type="radio" name="lingkup" value="semua" {{if eq .Lingkup "semua"}}checked{{end}}>Semua waktu</label>
+                <label><input type="radio" name="lingkup" value="bulan" {{if eq .Lingkup "bulan"}}checked{{end}}>Per bulan</label>
+            </div>
+        </fieldset>
+        {{if eq .Lingkup "bulan"}}
+        <div>
+            <label class="label" for="hapus-bulan">Bulan</label>
+            {{if .BulanList}}
+            <select class="input" id="hapus-bulan" name="bulan">
+                {{range .BulanList}}{{$kode := .Format "2006-01"}}
+                <option value="{{$kode}}" {{if eq $kode $.Bulan}}selected{{end}}>{{bulan .}}</option>
+                {{end}}
+            </select>
+            {{else}}
+            <p class="text-body-sm text-muted">Belum ada transaksi.</p>
+            {{end}}
+        </div>
+        {{end}}
+        <div>
+            <label class="label" for="hapus-rekening">Rekening</label>
+            <select class="input" id="hapus-rekening" name="rekening_id">
+                <option value="">Semua rekening</option>
+                {{range .Rekening}}
+                <option value="{{.ID}}" {{if eq .ID $.RekeningID}}selected{{end}}>{{.NamaBank}}{{with .NamaRekening.String}} · {{.}}{{end}}</option>
+                {{end}}
+            </select>
+        </div>
+    </div>
+    {{if .Jumlah}}
+    <div class="alert alert-warning" role="status"><strong>{{.Jumlah}} transaksi</strong> akan dihapus permanen{{if .RekeningID}}, termasuk transfer masuk &amp; keluar rekening ini{{end}}. Transaksi hasil centang planning ikut terhapus dan itemnya jadi belum tercentang. Tidak bisa dibatalkan.</div>
+    <div>
+        <label class="label" for="hapus-konfirmasi">Ketik HAPUS untuk konfirmasi</label>
+        <input class="input" id="hapus-konfirmasi" name="konfirmasi" value="{{.Konfirmasi}}" autocomplete="off" required pattern="HAPUS">
+    </div>
+    {{else if not .Error}}
+    <div class="alert alert-info" role="status">Tidak ada transaksi untuk pilihan ini.</div>
+    {{end}}
+    <div id="pesan-hapus-massal">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end gap-2">
+        <a href="/transaksi" class="btn btn-secondary" data-tutup-modal>Batal</a>
+        <button type="submit" class="btn btn-destructive" {{if not .Jumlah}}disabled{{end}}><span class="label-idle">Hapus {{.Jumlah}} transaksi</span><span class="label-loading">Menghapus...</span></button>
+    </div>
+</form>

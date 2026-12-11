@@ -1,0 +1,20 @@
+<div class="kategori-select">
+    <select class="input" id="kategori_id" name="kategori_id">
+        <option value="">Pilih kategori</option>
+        {{range .List}}
+        <option value="{{.ID}}" {{if eq .ID $.Terpilih}}selected{{end}}>{{.Nama}}</option>
+        {{end}}
+        <hr>
+        <option value="baru" {{if .Error}}selected{{end}}>+ Kategori baru</option>
+    </select>
+    {{/* Bukan <form> (sudah di dalam form transaksi/item): tombol kirim nama + jenis saja, lalu ganti wrapper ini. */}}
+    <div class="kategori-baru mt-2">
+        <input type="hidden" name="kategori_jenis" value="{{.Jenis}}">
+        <div class="flex items-center gap-2">
+            <input class="input flex-1" name="kategori_nama" value="{{.Nama}}" maxlength="100" placeholder="Nama kategori {{.Jenis}}" aria-label="Nama kategori baru" {{if .Error}}aria-invalid="true" aria-describedby="kategori-baru-error"{{end}}>
+            <button type="button" class="btn btn-sm btn-primary" hx-post="/kategori/cepat" hx-include="closest .kategori-select" hx-params="kategori_nama,kategori_jenis" hx-target="closest .kategori-select" hx-swap="outerHTML" hx-disabled-elt="this">Tambah</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-batal-kategori>Batal</button>
+        </div>
+        {{with .Error}}<p id="kategori-baru-error" class="mt-2 text-small text-error">{{.}}</p>{{end}}
+    </div>
+</div>

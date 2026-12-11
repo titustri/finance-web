@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{{block "title" .}}Keuangan{{end}}</title>
+    <!-- htmx 2 default tidak swap respons 4xx; 422 (error validasi) & 429 (rate limit/lockout) perlu di-swap. -->
+    <meta name="htmx-config" content='{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"422","swap":true},{"code":"429","swap":true},{"code":"[45]..","swap":false,"error":true}]}'>
+    <link rel="preload" href="/static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/static/app.css">
+    <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+{{/* Page mengisi menu aktif dengan {{define "menu-<nama>"}}aktif{{end}}. */}}
+{{define "menu-dashboard"}}{{end}}{{define "menu-transaksi"}}{{end}}{{define "menu-planning"}}{{end}}{{define "menu-rekening"}}{{end}}{{define "menu-kategori"}}{{end}}{{define "menu-backup"}}{{end}}{{define "menu-profil"}}{{end}}
+{{define "ikon-dashboard"}}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>{{end}}
+{{define "ikon-transaksi"}}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>{{end}}
+{{define "ikon-planning"}}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 15l2 2 4-4"/></svg>{{end}}
+{{define "ikon-rekening"}}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>{{end}}
+{{define "ikon-kategori"}}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>{{end}}
+{{define "ikon-profil"}}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>{{end}}
+{{define "ikon-backup"}}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>{{end}}
+
+{{block "shell" .}}
+<aside class="sidebar">
+    <p class="px-3 py-2 text-h2">Keuangan</p>
+    <nav class="mt-6 flex flex-col gap-1" aria-label="Menu utama">
+        <a href="/" class="nav-item {{template "menu-dashboard" .}}">{{template "ikon-dashboard"}}Dashboard</a>
+        <a href="/rekening" class="nav-item {{template "menu-rekening" .}}">{{template "ikon-rekening"}}Rekening</a>
+        <a href="/transaksi" class="nav-item {{template "menu-transaksi" .}}">{{template "ikon-transaksi"}}Transaksi</a>
+        <a href="/planning" class="nav-item {{template "menu-planning" .}}">{{template "ikon-planning"}}Planning</a>
+        <a href="/kategori" class="nav-item {{template "menu-kategori" .}}">{{template "ikon-kategori"}}Kategori</a>
+    </nav>
+    <div class="mt-auto flex flex-col gap-1">
+        <a href="/profil" class="nav-item {{template "menu-profil" .}}">{{template "ikon-profil"}}Profil</a>
+        <a href="/backup" class="nav-item {{template "menu-backup" .}}">{{template "ikon-backup"}}Backup</a>
+        <form method="post" action="/logout">
+            <button type="submit" class="btn btn-ghost w-full justify-start">Keluar</button>
+        </form>
+    </div>
+</aside>
+
+<header class="topbar">
+    <p class="text-h2">Keuangan</p>
+    <div class="flex items-center gap-1">
+        <a href="/profil" class="btn btn-sm btn-ghost" aria-label="Profil">{{template "ikon-profil"}}</a>
+        <a href="/backup" class="btn btn-sm btn-ghost" aria-label="Backup">{{template "ikon-backup"}}</a>
+        <form method="post" action="/logout">
+            <button type="submit" class="btn btn-sm btn-ghost">Keluar</button>
+        </form>
+    </div>
+</header>
+
+<main class="lg:ml-60">
+    <div class="konten">{{block "content" .}}{{end}}</div>
+</main>
+
+<nav class="bottom-nav" aria-label="Menu utama">
+    <a href="/" class="bottom-nav-item {{template "menu-dashboard" .}}">{{template "ikon-dashboard"}}Dashboard</a>
+    <a href="/rekening" class="bottom-nav-item {{template "menu-rekening" .}}">{{template "ikon-rekening"}}Rekening</a>
+    <a href="/transaksi" class="bottom-nav-item {{template "menu-transaksi" .}}">{{template "ikon-transaksi"}}Transaksi</a>
+    <a href="/planning" class="bottom-nav-item {{template "menu-planning" .}}">{{template "ikon-planning"}}Planning</a>
+    <a href="/kategori" class="bottom-nav-item {{template "menu-kategori" .}}">{{template "ikon-kategori"}}Kategori</a>
+</nav>
+
+<dialog id="modal" class="modal" aria-labelledby="modal-judul"><div id="modal-isi"></div></dialog>
+
+<dialog id="konfirmasi" class="modal" aria-labelledby="konfirmasi-judul">
+    <h2 id="konfirmasi-judul" class="text-h2"></h2>
+    <p id="konfirmasi-teks" class="mt-2 text-body-sm text-muted"></p>
+    <div id="pesan-konfirmasi" class="mt-4"></div>
+    <div class="mt-6 flex justify-end gap-2">
+        <button type="button" class="btn btn-secondary" data-tutup-modal>Batal</button>
+        <button type="button" class="btn btn-destructive" id="konfirmasi-hapus">
+            <span class="label-idle">Hapus</span><span class="label-loading">Menghapus...</span>
+        </button>
+    </div>
+</dialog>
+
+<div id="toast-area" class="toast-area" aria-live="polite"></div>
+
+{{/* Bubble alat cepat: shortcut transaksi (F24) + kalkulator (F22), logika di /static/alat.js. Dipindah ke dalam dialog modal yang terbuka supaya tidak inert. */}}
+<div id="alat">
+    <button type="button" id="alat-bubble" class="alat-bubble" aria-label="Alat cepat" aria-expanded="false" aria-controls="alat-menu"></button>
+    <div id="alat-menu" class="alat-menu" hidden>
+        <button type="button" class="alat-menu-item" data-transaksi="pemasukan">
+            <svg class="text-chart-pemasukan" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7 7 17M17 17H7V7"/></svg>
+            Pemasukan
+        </button>
+        <button type="button" class="alat-menu-item" data-transaksi="pengeluaran">
+            <svg class="text-chart-pengeluaran" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+            Pengeluaran
+        </button>
+        <button type="button" class="alat-menu-item" data-transaksi="transfer">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>
+            Transfer
+        </button>
+        <button type="button" class="alat-menu-item" data-buka-kalkulator>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg>
+            Kalkulator
+        </button>
+    </div>
+    <div id="kalkulator" class="kalkulator" role="dialog" aria-modal="false" aria-labelledby="kalkulator-judul" hidden>
+        <div class="kalkulator-header">
+            <h2 id="kalkulator-judul" class="text-body-sm font-semibold">Kalkulator</h2>
+            <button type="button" class="btn btn-sm btn-ghost w-8 px-0 text-body" data-tutup-kalkulator aria-label="Tutup kalkulator">×</button>
+        </div>
+        <div class="kalkulator-display">
+            <p class="kalkulator-ekspresi"><span data-ekspresi></span></p>
+            <p class="kalkulator-hasil" data-hasil aria-live="polite">0</p>
+        </div>
+        <div class="kalkulator-keypad">
+            <button type="button" class="kal kal-ghost" data-kal="C" aria-label="Hapus semua">C</button>
+            <button type="button" class="kal kal-ghost" data-kal="⌫" aria-label="Hapus satu karakter">⌫</button>
+            <button type="button" class="kal kal-op" data-kal="%" aria-label="Persen">%</button>
+            <button type="button" class="kal kal-op" data-kal="÷" aria-label="Bagi">÷</button>
+            <button type="button" class="kal kal-angka" data-kal="7">7</button>
+            <button type="button" class="kal kal-angka" data-kal="8">8</button>
+            <button type="button" class="kal kal-angka" data-kal="9">9</button>
+            <button type="button" class="kal kal-op" data-kal="×" aria-label="Kali">×</button>
+            <button type="button" class="kal kal-angka" data-kal="4">4</button>
+            <button type="button" class="kal kal-angka" data-kal="5">5</button>
+            <button type="button" class="kal kal-angka" data-kal="6">6</button>
+            <button type="button" class="kal kal-op" data-kal="−" aria-label="Kurang">−</button>
+            <button type="button" class="kal kal-angka" data-kal="1">1</button>
+            <button type="button" class="kal kal-angka" data-kal="2">2</button>
+            <button type="button" class="kal kal-angka" data-kal="3">3</button>
+            <button type="button" class="kal kal-op" data-kal="+" aria-label="Tambah">+</button>
+            <button type="button" class="kal kal-angka" data-kal="000">000</button>
+            <button type="button" class="kal kal-angka" data-kal="0">0</button>
+            <button type="button" class="kal kal-angka" data-kal="," aria-label="Koma">,</button>
+            <button type="button" class="kal btn-primary" data-kal="=" aria-label="Sama dengan">=</button>
+        </div>
+        <button type="button" class="btn btn-primary mt-3 w-full" data-pakai disabled>Pakai</button>
+        <p class="mt-1 text-center text-caption text-muted" data-pakai-ket>Klik input nominal dulu</p>
+    </div>
+</div>
+<script src="/static/alat.js" defer></script>
+
+<script>
+    // Modal form: konten di-swap htmx ke #modal-isi lalu dibuka. Sukses simpan/hapus dikirim
+    // server lewat HX-Trigger {"tutupModal": true, "toast": {"pesan": "..."}}.
+    (() => {
+        const modal = document.getElementById("modal");
+        const konfirmasi = document.getElementById("konfirmasi");
+        const tombolHapus = document.getElementById("konfirmasi-hapus");
+        let hapus = null;
+
+        document.body.addEventListener("htmx:afterSwap", (e) => {
+            if (e.detail.target.id === "modal-isi" && !modal.open) modal.showModal();
+        });
+        // Fragmen 429 dari rate limit diarahkan ke slot pesan form; tanpa ini fragmen itu menggantikan
+        // target form (mis. form Profil yang outerHTML dirinya sendiri) sehingga form hilang.
+        document.body.addEventListener("htmx:beforeSwap", (e) => {
+            if (e.detail.xhr.status !== 429) return;
+            const slot = e.detail.elt.closest("form")?.querySelector("[data-pesan-error]");
+            if (!slot) return;
+            e.detail.target = slot;
+            e.detail.swapOverride = "innerHTML";
+            e.detail.shouldSwap = true;
+            e.detail.isError = false;
+        });
+        document.body.addEventListener("tutupModal", () => {
+            document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+        });
+        document.body.addEventListener("toast", (e) => {
+            const el = document.createElement("div");
+            el.className = "alert alert-success toast";
+            el.setAttribute("role", "status");
+            el.textContent = e.detail.pesan;
+            document.getElementById("toast-area").append(el);
+            setTimeout(() => {
+                el.classList.add("opacity-0");
+                setTimeout(() => el.remove(), 200);
+            }, 3000);
+        });
+
+        document.addEventListener("click", (e) => {
+            const tutup = e.target.closest("[data-tutup-modal]");
+            if (tutup && tutup.closest("dialog")) {
+                e.preventDefault();
+                tutup.closest("dialog").close();
+                return;
+            }
+            const hapusCari = e.target.closest("[data-hapus-cari]");
+            if (hapusCari) {
+                const input = hapusCari.parentElement.querySelector("input");
+                input.value = "";
+                input.focus();
+                htmx.trigger(input, "search");
+                return;
+            }
+            const bukaDialog = e.target.closest("[data-buka-dialog]");
+            if (bukaDialog) {
+                document.getElementById(bukaDialog.dataset.bukaDialog).showModal();
+                return;
+            }
+            const batalKategori = e.target.closest("[data-batal-kategori]");
+            if (batalKategori) {
+                batalKategori.closest(".kategori-select").querySelector("select").value = "";
+                return;
+            }
+            const btn = e.target.closest("[data-hapus-url]");
+            if (btn) {
+                hapus = btn.dataset;
+                tombolHapus.querySelector(".label-idle").textContent = hapus.hapusTombol || "Hapus";
+                document.getElementById("konfirmasi-judul").textContent = hapus.hapusJudul;
+                document.getElementById("konfirmasi-teks").textContent = hapus.hapusTeks;
+                document.getElementById("pesan-konfirmasi").replaceChildren();
+                konfirmasi.showModal();
+            }
+        });
+        // Konfirmasi ketik (mis. "RESTORE"): tombol submit form aktif hanya kalau teks persis sama.
+        document.addEventListener("input", (e) => {
+            if (e.target.matches("[data-cocokkan]")) {
+                e.target.form.querySelector("button[type=submit]").disabled = e.target.value !== e.target.dataset.cocokkan;
+            }
+        });
+        // Kategori cepat (F13): fokus ke input nama; Enter di input itu menambah kategori, bukan submit form induk.
+        // File kegedean ditolak validasi browser sebelum terkirim: 413 dari server tidak sampai ke browser
+        // karena Go menutup koneksi sebelum body selesai di-upload.
+        document.addEventListener("change", (e) => {
+            if (e.target.matches("input[type=file][data-maks-byte]")) {
+                const file = e.target.files[0];
+                e.target.setCustomValidity(file && file.size > Number(e.target.dataset.maksByte) ? e.target.dataset.maksPesan : "");
+                e.target.reportValidity();
+                return;
+            }
+            if (e.target.matches(".kategori-select select") && e.target.value === "baru") {
+                e.target.closest(".kategori-select").querySelector("[name=kategori_nama]").focus();
+            }
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && e.target.matches("[name=kategori_nama]")) {
+                e.preventDefault();
+                e.target.closest(".kategori-select").querySelector("[hx-post]").click();
+            }
+        });
+        tombolHapus.addEventListener("click", () => {
+            htmx.ajax("DELETE", hapus.hapusUrl, { source: tombolHapus, target: hapus.hapusTarget, swap: "outerHTML" });
+        });
+    })();
+</script>
+{{end}}
+</body>
+</html>

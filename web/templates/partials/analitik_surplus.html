@@ -1,0 +1,23 @@
+<article id="analitik-surplus" class="card mt-6">
+    <h3 class="text-h2">Surplus/minus 12 bulan</h3>
+    <p class="text-caption text-muted">{{bulanSingkat (index .Titik 0).Bulan}} – {{bulanSingkat (index .Titik 11).Bulan}}</p>
+    <p class="mt-4 text-body-sm">{{.JumlahMinus}} dari 12 bulan minus · Total <span class="font-semibold whitespace-nowrap tabular-nums {{if lt .Total 0}}text-error{{else}}text-chart-pemasukan{{end}}">{{bertanda .Total}}</span></p>
+    <div class="chart mt-4" data-chart="surplus">
+        <canvas role="img" aria-label="Grafik surplus dan minus 12 bulan: {{.JumlahMinus}} dari 12 bulan minus, total {{bertanda .Total}}"></canvas>
+        <script type="application/json">{{.Titik}}</script>
+    </div>
+    {{if .AdaBerjalan}}<p class="mt-2 text-caption text-muted">* bulan berjalan</p>{{end}}
+    <details class="lihat-tabel">
+        <summary>Lihat tabel</summary>
+        <div class="tabel-wrap mt-2">
+            <table class="tabel tabel-ringkas">
+                <thead><tr><th>Bulan</th><th class="text-right">Pemasukan</th><th class="text-right">Pengeluaran</th><th class="text-right">Selisih</th></tr></thead>
+                <tbody>
+                    {{range .Titik}}
+                    <tr><td>{{bulanSingkat .Bulan}}{{if .Berjalan}} (berjalan){{end}}</td><td class="nominal">{{rupiah .Pemasukan}}</td><td class="nominal">{{rupiah .Pengeluaran}}</td><td class="nominal {{if lt .Selisih 0}}text-error{{end}}">{{bertanda .Selisih}}</td></tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </details>
+</article>

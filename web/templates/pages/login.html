@@ -1,0 +1,21 @@
+{{define "title"}}Login · Keuangan{{end}}
+{{define "shell"}}
+<main class="flex min-h-dvh items-center justify-center p-4">
+    <div class="card w-full max-w-100">
+        <h1 class="text-h1">Keuangan</h1>
+        <p class="mt-1 text-body-sm text-muted">Masuk untuk melanjutkan.</p>
+        <form class="mt-6 space-y-4" method="post" action="/login" hx-post="/login" hx-target="#pesan" hx-disabled-elt="find button[type='submit']">
+            <div>
+                <label class="label" for="username">Username</label>
+                <input class="input" id="username" name="username" value="{{.Username}}" autocomplete="username" required autofocus>
+            </div>
+            <div>
+                <label class="label" for="password">Password</label>
+                <input class="input" type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <div id="pesan">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+            <button type="submit" class="btn btn-primary w-full"><span class="label-idle">Masuk</span><span class="label-loading">Memproses...</span></button>
+        </form>
+    </div>
+</main>
+{{end}}

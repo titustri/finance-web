@@ -1,0 +1,16 @@
+<section id="planning-ringkasan" class="card mt-6" {{if .OOB}}hx-swap-oob="true"{{end}}>
+    <p class="text-caption text-muted uppercase">Pemasukan bulan ini</p>
+    <p class="mt-2 text-amount tabular-nums">{{rupiah .Pemasukan}}</p>
+    <dl class="mt-4 grid grid-cols-2 gap-4 text-body-sm">
+        <div>
+            <dt class="text-muted">Total rencana</dt>
+            <dd class="font-semibold tabular-nums">{{rupiah .Total}}</dd>
+        </div>
+        <div>
+            <dt class="text-muted">Sisa</dt>
+            <dd class="font-semibold tabular-nums {{if .Over}}text-error{{end}}">{{if .Over}}−{{rupiah .Lebih}}{{else}}{{rupiah .Sisa}}{{end}}</dd>
+        </div>
+    </dl>
+    {{template "planning_bar.html" .RingkasanPlanning}}
+    {{if .Over}}<div class="alert alert-error mt-4" role="alert">Rencana melebihi pemasukan {{rupiah .Lebih}}</div>{{end}}
+</section>

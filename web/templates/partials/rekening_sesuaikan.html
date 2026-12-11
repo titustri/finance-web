@@ -1,0 +1,25 @@
+<h2 id="modal-judul" class="text-h2">Sesuaikan saldo {{.Label}}</h2>
+<form class="mt-6 space-y-4" method="post" action="/rekening/{{.RekeningID}}/sesuaikan" hx-post="/rekening/{{.RekeningID}}/sesuaikan" hx-swap="none" hx-disabled-elt="find button[type='submit']">
+    <div>
+        <p class="label">Saldo di aplikasi</p>
+        <p class="text-amount tabular-nums text-muted">{{rupiah .Saldo}}</p>
+    </div>
+    <div>
+        <label class="label" for="saldo">Saldo sebenarnya</label>
+        <div class="input-rp">
+            <span>Rp</span>
+            <input class="input" type="number" id="saldo" data-uang name="saldo" value="{{.SaldoSebenarnya}}" min="0" step="1" inputmode="numeric" required
+                hx-get="/rekening/{{.RekeningID}}/sesuaikan/selisih" hx-trigger="input changed delay:300ms" hx-target="#sesuaikan-selisih" hx-swap="outerHTML">
+        </div>
+        {{template "rekening_sesuaikan_selisih.html" .Selisih}}
+    </div>
+    <div>
+        <label class="label" for="catatan">Catatan</label>
+        <input class="input" id="catatan" name="catatan" value="{{.Catatan}}" maxlength="255">
+    </div>
+    <div id="pesan-form">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end gap-2">
+        <a href="/rekening" class="btn btn-secondary" data-tutup-modal>Batal</a>
+        {{template "sesuaikan_simpan" .Selisih}}
+    </div>
+</form>

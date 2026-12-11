@@ -1,0 +1,79 @@
+{{$sebelum := (.Bulan.AddDate 0 -1 0).Format "2006-01"}}{{$sesudah := (.Bulan.AddDate 0 1 0).Format "2006-01"}}
+<section id="analitik" class="mt-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 class="text-h2">Analitik</h2>
+        <div class="flex items-center gap-2">
+            <a class="btn btn-sm btn-secondary" href="/?bulan={{$sebelum}}" hx-get="/analitik?bulan={{$sebelum}}" hx-target="#analitik" hx-swap="outerHTML" hx-push-url="/?bulan={{$sebelum}}" aria-label="Bulan sebelumnya">‹</a>
+            <p class="min-w-36 text-center text-body-sm font-medium">{{bulan .Bulan}}</p>
+            <a class="btn btn-sm btn-secondary" href="/?bulan={{$sesudah}}" hx-get="/analitik?bulan={{$sesudah}}" hx-target="#analitik" hx-swap="outerHTML" hx-push-url="/?bulan={{$sesudah}}" aria-label="Bulan berikutnya">›</a>
+        </div>
+    </div>
+    {{if .Data.Kosong}}
+    <div class="card mt-4 text-center">
+        <p class="text-body text-muted">Belum ada transaksi di {{bulan .Bulan}}.</p>
+    </div>
+    {{template "analitik_surplus.html" .Surplus}}
+    {{else}}
+    <article class="card mt-4">
+        <h3 class="text-h2">Pemasukan vs pengeluaran</h3>
+        <p class="text-caption text-muted">{{bulan .Bulan}}</p>
+        <div class="mt-4 flex gap-4 text-small text-muted">
+            <span class="flex items-center gap-2"><span class="dot bg-chart-pemasukan"></span>Pemasukan</span>
+            <span class="flex items-center gap-2"><span class="dot bg-chart-pengeluaran"></span>Pengeluaran</span>
+        </div>
+        <div class="chart mt-2" data-chart="harian">
+            <canvas role="img" aria-label="Grafik pemasukan dan pengeluaran harian {{bulan .Bulan}}"></canvas>
+            <script type="application/json">{{.Data.Harian}}</script>
+        </div>
+        <details class="lihat-tabel">
+            <summary>Lihat tabel</summary>
+            <div class="tabel-wrap mt-2">
+                <table class="tabel tabel-ringkas">
+                    <thead><tr><th>Tanggal</th><th class="text-right">Pemasukan</th><th class="text-right">Pengeluaran</th></tr></thead>
+                    <tbody>
+                        {{range .Data.Harian}}
+                        <tr><td>{{tanggal .Tanggal}}</td><td class="nominal">{{rupiah .Pemasukan}}</td><td class="nominal">{{rupiah .Pengeluaran}}</td></tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </article>
+    {{template "analitik_surplus.html" .Surplus}}
+    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <article class="card">
+            <h3 class="text-h2">Kategori pengeluaran</h3>
+            <p class="text-caption text-muted">{{bulan .Bulan}}</p>
+            {{if .Data.Ranking}}
+            <ol id="analitik-ranking" class="mt-4 space-y-3">
+                {{range .Data.Ranking}}
+                <li title="{{.Nama}}: {{rupiah .Total}} ({{.Persen}})">
+                    <div class="flex items-baseline justify-between gap-4 text-body-sm">
+                        <span class="min-w-0 truncate">{{.Nama}}</span>
+                        <span class="shrink-0 tabular-nums">{{rupiah .Total}} · {{.Persen}}</span>
+                    </div>
+                    <div class="mt-1 h-4"><div class="h-4 rounded-r-sm bg-primary" style="width: {{.Lebar}}"></div></div>
+                </li>
+                {{end}}
+            </ol>
+            <details class="lihat-tabel">
+                <summary>Lihat tabel</summary>
+                <div class="tabel-wrap mt-2">
+                    <table class="tabel tabel-ringkas">
+                        <thead><tr><th>Kategori</th><th class="text-right">Nominal</th><th class="text-right">Persen</th></tr></thead>
+                        <tbody>
+                            {{range .Data.Ranking}}
+                            <tr><td>{{.Nama}}</td><td class="nominal">{{rupiah .Total}}</td><td class="nominal">{{.Persen}}</td></tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+            {{else}}
+            <p class="mt-4 text-body-sm text-muted">Belum ada pengeluaran di {{bulan .Bulan}}.</p>
+            {{end}}
+        </article>
+        {{template "analitik_tren.html" .Tren}}
+    </div>
+    {{end}}
+</section>

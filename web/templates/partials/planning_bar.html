@@ -1,0 +1,23 @@
+{{/* Bar Pemasukan vs Rencana (F20), data RingkasanPlanning. Panjang batang dihitung di Go. */}}
+{{/* Label & nominal di HTML (tidak terpotong di layar sempit); tinggi baris 20px = pita tiap batang di canvas 40px. */}}
+<div class="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 text-body-sm leading-5">
+    <div>{{range .Bar}}<p>{{.Label}}</p>{{end}}</div>
+    <div class="relative h-10" data-chart="bar">
+        <canvas role="img" aria-label="{{range $i, $s := .Bar}}{{if $i}}, {{end}}{{$s.Label}} {{rupiah $s.Rupiah}}{{end}}"></canvas>
+        <script type="application/json">{{.Bar}}</script>
+    </div>
+    <div class="text-right tabular-nums">{{range .Bar}}<p>{{rupiah .Rupiah}}</p>{{end}}</div>
+</div>
+<details class="lihat-tabel">
+    <summary>Lihat tabel</summary>
+    <div class="tabel-wrap mt-2">
+        <table class="tabel tabel-ringkas">
+            <thead><tr><th>Seri</th><th class="text-right">Nominal</th></tr></thead>
+            <tbody>
+                {{range .Bar}}
+                <tr><td>{{.Label}}</td><td class="nominal">{{rupiah .Rupiah}}</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</details>

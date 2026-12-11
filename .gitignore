@@ -1,0 +1,14 @@
+# secrets
+.env
+
+# build
+/bin/
+/dist/
+
+# editor/os
+.vscode/
+.idea/
+.DS_Store
+
+# claude code (setting lokal pribadi)
+.claude/settings.local.json

@@ -1,0 +1,30 @@
+{{with .Error}}<div class="mb-4">{{template "error.html" .}}</div>{{end}}
+{{if .Halaman.Items}}<p class="mb-2 text-small text-muted">Menampilkan {{.Dari}}–{{.Sampai}} dari {{.Halaman.Total}} transaksi</p>{{end}}
+<div class="tabel-wrap">
+    <table class="tabel">
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Jenis</th>
+                <th>Rekening</th>
+                <th>Kategori</th>
+                <th>Catatan</th>
+                <th class="text-right">Jumlah</th>
+                <th><span class="sr-only">Aksi</span></th>
+            </tr>
+        </thead>
+        <tbody id="transaksi-list">
+            <tr class="baris-kosong">
+                <td colspan="7" class="py-12 text-center text-body text-muted">{{if .Halaman.Total}}Tidak ada transaksi di halaman ini.{{else if .Filter.Q}}Tidak ada transaksi dengan catatan “{{.Filter.Q}}”{{else}}Tidak ada transaksi.{{end}}</td>
+            </tr>
+            {{range .Halaman.Items}}{{template "transaksi_row.html" .}}{{end}}
+        </tbody>
+    </table>
+</div>
+{{if or .PrevURL .NextURL}}
+<nav class="mt-4 flex items-center justify-between gap-2" aria-label="Halaman">
+    <div>{{with .PrevURL}}<a class="btn btn-sm btn-secondary" href="{{.}}" hx-get="{{.}}" hx-target="#riwayat" hx-push-url="true">‹ Sebelumnya</a>{{end}}</div>
+    <p class="text-small text-muted">Halaman {{.Halaman.Page}} dari {{.Halaman.TotalPage}}</p>
+    <div>{{with .NextURL}}<a class="btn btn-sm btn-secondary" href="{{.}}" hx-get="{{.}}" hx-target="#riwayat" hx-push-url="true">Berikutnya ›</a>{{end}}</div>
+</nav>
+{{end}}

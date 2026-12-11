@@ -1,0 +1,183 @@
+{{define "title"}}Planning · Keuangan{{end}}
+{{define "menu-planning"}}aktif{{end}}
+{{define "content"}}
+{{$kode := .Bulan.Format "2006-01"}}
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-4">
+        <h1 class="text-h1">Planning</h1>
+        {{template "planning_tab.html" "bulanan"}}
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <a class="btn btn-sm btn-secondary" href="/planning/{{(.Bulan.AddDate 0 -1 0).Format "2006-01"}}" aria-label="Bulan sebelumnya">‹</a>
+        <p class="min-w-36 text-center text-body-sm font-medium">{{bulan .Bulan}}</p>
+        <a class="btn btn-sm btn-secondary" href="/planning/{{(.Bulan.AddDate 0 1 0).Format "2006-01"}}" aria-label="Bulan berikutnya">›</a>
+        <a class="btn btn-sm btn-ghost" href="/planning/template">Template</a>
+        {{if .History}}
+        <details class="relative">
+            <summary class="btn btn-sm btn-ghost">History</summary>
+            <nav class="card absolute right-0 z-20 mt-2 flex w-48 flex-col gap-1 p-2" aria-label="History planning">
+                {{range .History}}
+                <a class="nav-item {{if .Equal $.Bulan}}aktif{{end}}" href="/planning/{{.Format "2006-01"}}">{{bulan .}}</a>
+                {{end}}
+            </nav>
+        </details>
+        {{end}}
+    </div>
+</div>
+
+{{with .Form}}<dialog class="modal" open>{{template "planning_item_form.html" .}}</dialog>{{end}}
+{{with .Centang}}<dialog class="modal" open>{{template "planning_centang_form.html" .}}</dialog>{{end}}
+{{with .PemasukanForm}}<dialog class="modal" open>{{template "planning_pemasukan_form.html" .}}</dialog>{{end}}
+{{if .Planning}}
+{{with .Error}}<div class="alert alert-error mt-6" role="alert">{{.}}</div>{{end}}
+{{template "planning_ringkasan.html" .Ringkasan}}
+
+{{range .Sections}}{{template "planning_section" .}}{{end}}
+
+<details class="mt-6">
+    <summary class="btn btn-secondary">+ Tambah event</summary>
+    <form class="form-event card mt-2 max-w-120 space-y-4" method="post" action="/planning/{{$kode}}/event" hx-post="/planning/{{$kode}}/event" hx-disabled-elt="find button[type='submit']">
+        <fieldset>
+            <legend class="label">Event</legend>
+            <div class="radio-list">
+                {{range .TemplateEvent}}
+                <label><input type="radio" name="template_id" value="{{.ID}}">{{.Nama}} <span class="text-small text-muted">· {{rupiah .Pemasukan}} · {{.JumlahItem}} item</span></label>
+                {{end}}
+                <label><input type="radio" name="template_id" value="" checked>Event baru</label>
+            </div>
+        </fieldset>
+        {{/* Bukan required: disembunyikan CSS saat memilih template event; validasi di server. */}}
+        <div class="field-event-baru">
+            <label class="label" for="event-nama">Nama event</label>
+            <input class="input" id="event-nama" name="nama" maxlength="100" placeholder="Servis motor">
+            <p class="mt-1 text-small text-muted">Pemasukan event diisi setelah event dibuat.</p>
+        </div>
+        <div id="pesan-event"></div>
+        <button type="submit" class="btn btn-primary"><span class="label-idle">Tambah event</span><span class="label-loading">Menyimpan...</span></button>
+    </form>
+</details>
+
+<div class="mt-8 flex justify-end">
+    <button type="button" class="btn btn-sm btn-destructive" data-hapus-url="/planning/{{$kode}}" data-hapus-target="#planning-ringkasan" data-hapus-judul="Hapus planning {{bulan $.Bulan}}?" data-hapus-teks="Semua section dan item di planning ini ikut terhapus. Planning dengan item tercentang tidak bisa dihapus.">Hapus planning</button>
+</div>
+{{else}}
+<div class="card mx-auto mt-6 max-w-120">
+    <p class="text-center text-body text-muted">Belum ada planning untuk {{bulan .Bulan}}.</p>
+    <form class="form-buat-planning mt-6 space-y-4" method="post" action="/planning/{{$kode}}" hx-post="/planning/{{$kode}}" hx-disabled-elt="find button[type='submit']">
+        <fieldset>
+            <legend class="label">Mulai dari</legend>
+            <div class="radio-list">
+                {{with .TemplateDefault}}
+                <label><input type="radio" name="sumber" value="default" {{if eq $.Sumber "default"}}checked{{end}}>Template default: {{.Nama}}</label>
+                {{end}}
+                {{if .TemplateBulanan}}
+                <label><input type="radio" name="sumber" value="template" {{if eq $.Sumber "template"}}checked{{end}}>Template bulanan lain</label>
+                {{end}}
+                {{if .AdaBulanLalu}}
+                <label><input type="radio" name="sumber" value="bulan_lalu" {{if eq $.Sumber "bulan_lalu"}}checked{{end}}>Duplikat dari {{bulan .BulanLalu}}</label>
+                {{end}}
+                <label><input type="radio" name="sumber" value="kosong" {{if eq $.Sumber "kosong"}}checked{{end}}>Kosong</label>
+            </div>
+        </fieldset>
+        {{if .TemplateBulanan}}
+        <div class="field-template">
+            <label class="label" for="template-bulanan">Template bulanan</label>
+            {{template "pilih_template_bulanan" .TemplateBulanan}}
+        </div>
+        {{end}}
+        <div id="pesan-buat">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+        <button type="submit" class="btn btn-primary w-full"><span class="label-idle">Buat planning</span><span class="label-loading">Menyimpan...</span></button>
+    </form>
+</div>
+{{end}}
+<script src="/static/chart.umd.min.js" defer></script>
+<script src="/static/charts.js" defer></script>
+{{end}}
+
+{{/* Form buat planning dan terapkan template tidak pernah tampil bersamaan, jadi id select boleh sama. */}}
+{{define "pilih_template_bulanan"}}
+<select class="input" id="template-bulanan" name="template_id">
+    <option value="">Pilih template</option>
+    {{range .}}
+    <option value="{{.ID}}">{{.Nama}} · {{rupiah .Pemasukan}} · {{.JumlahItem}} item</option>
+    {{end}}
+</select>
+{{end}}
+
+{{/* Satu section (F17), data sectionView. */}}
+{{define "planning_section"}}
+{{$s := .}}{{$kode := .Bulan.Format "2006-01"}}
+<section id="section-{{$s.ID}}" class="card mt-6">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-h2">{{$s.Nama}}</h2>
+                {{if $s.Event}}<span class="chip chip-event">Event</span>{{else}}<span class="chip chip-bulanan">Bulanan</span>{{end}}
+            </div>
+            {{with $s.NamaTemplate.String}}<p class="mt-1 text-small text-muted">Template: {{.}}</p>{{end}}
+        </div>
+        <div class="flex items-center gap-2">
+            <p id="section-{{$s.ID}}-total" class="text-body-sm font-semibold tabular-nums">{{rupiah $s.Ringkasan.Total}}</p>
+            <details class="relative">
+                <summary class="btn btn-sm btn-ghost" aria-label="Aksi {{$s.Nama}}">Atur</summary>
+                <div class="card absolute right-0 z-20 mt-2 w-72 space-y-4 p-4">
+                    <form class="space-y-3" hx-put="/planning/section/{{$s.ID}}" hx-disabled-elt="find button[type='submit']">
+                        <div>
+                            <label class="label" for="section-{{$s.ID}}-nama">Nama</label>
+                            <input class="input" id="section-{{$s.ID}}-nama" name="nama" value="{{$s.Nama}}" maxlength="100" required>
+                        </div>
+                        <div id="pesan-section-{{$s.ID}}"></div>
+                        <button type="submit" class="btn btn-sm btn-primary w-full"><span class="label-idle">Simpan</span><span class="label-loading">Menyimpan...</span></button>
+                    </form>
+                    {{if $s.Event}}
+                        {{if $s.TemplateID.Valid}}
+                        <button type="button" class="btn btn-sm btn-destructive w-full" data-hapus-url="/planning/section/{{$s.ID}}/template" data-hapus-target="#section-{{$s.ID}}" data-hapus-tombol="Lepas template"
+                            data-hapus-judul="Lepas template {{$s.Nama}}?" data-hapus-teks="Section event ini beserta itemnya dihapus. Ditolak kalau ada item yang sudah dicentang.">Lepas template</button>
+                        {{else}}
+                        <button type="button" class="btn btn-sm btn-destructive w-full" data-hapus-url="/planning/section/{{$s.ID}}" data-hapus-target="#section-{{$s.ID}}"
+                            data-hapus-judul="Hapus event {{$s.Nama}}?" data-hapus-teks="Event ini beserta itemnya dihapus. Ditolak kalau ada item yang sudah dicentang.">Hapus event</button>
+                        {{end}}
+                    {{else if $s.TerapanTemplateID.Valid}}
+                    <button type="button" class="btn btn-sm btn-destructive w-full" data-hapus-url="/planning/section/{{$s.ID}}/template" data-hapus-target="#section-{{$s.ID}}" data-hapus-tombol="Lepas template"
+                        data-hapus-judul="Lepas template {{$s.NamaTemplate.String}}?" data-hapus-teks="Item dan baris pemasukan dari template ini dihapus. Item dan pemasukan yang kamu tambah sendiri tetap ada.">Lepas template</button>
+                    {{else if $s.TemplateBulanan}}
+                    <form class="space-y-3" method="post" action="/planning/{{$kode}}/template" hx-post="/planning/{{$kode}}/template" hx-disabled-elt="find button[type='submit']">
+                        <div>
+                            <label class="label" for="template-bulanan">Terapkan template bulanan</label>
+                            {{template "pilih_template_bulanan" $s.TemplateBulanan}}
+                        </div>
+                        <div id="pesan-terapkan"></div>
+                        <button type="submit" class="btn btn-sm btn-secondary w-full"><span class="label-idle">Terapkan</span><span class="label-loading">Menerapkan...</span></button>
+                    </form>
+                    {{end}}
+                </div>
+            </details>
+        </div>
+    </div>
+    {{template "planning_section_ringkasan.html" $s}}
+    <div class="mt-6">{{template "planning_pemasukan_list.html" $s.PemasukanList}}</div>
+
+    {{if $s.Event}}
+    <div id="section-{{$s.ID}}-item" class="list mt-4">
+        <p class="baris-kosong px-4 py-6 text-center text-body-sm text-muted">Belum ada item.</p>
+        {{range $s.Items}}{{template "planning_item_row.html" .}}{{end}}
+    </div>
+    {{else}}
+    {{range $s.Grup}}
+    <div class="mt-6">
+        <div class="flex items-center justify-between gap-4">
+            <span class="chip chip-{{.Grup}}">{{.Judul}}</span>
+            <span id="section-{{$s.ID}}-total-{{.Grup}}" class="text-body-sm font-semibold tabular-nums">{{rupiah .Total}}</span>
+        </div>
+        <div id="section-{{$s.ID}}-grup-{{.Grup}}" class="list mt-3">
+            <p class="baris-kosong px-4 py-6 text-center text-body-sm text-muted">Belum ada item {{.Judul}}.</p>
+            {{range .Items}}{{template "planning_item_row.html" .}}{{end}}
+        </div>
+    </div>
+    {{end}}
+    {{end}}
+    <div class="mt-4">
+        <a class="btn btn-sm btn-secondary" href="/planning/section/{{$s.ID}}/item/new" hx-get="/planning/section/{{$s.ID}}/item/new" hx-target="#modal-isi">+ Tambah item</a>
+    </div>
+</section>
+{{end}}

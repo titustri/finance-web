@@ -1,0 +1,25 @@
+<div id="{{.DOMID}}">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p class="text-caption text-muted uppercase">Pemasukan</p>
+        <div class="flex items-center gap-2">
+            <p class="text-body-sm font-semibold tabular-nums">{{rupiah .Total}}</p>
+            <a class="btn btn-sm btn-ghost" href="{{.TambahURL}}" hx-get="{{.TambahURL}}" hx-target="#modal-isi">Tambah pemasukan</a>
+        </div>
+    </div>
+    <div class="list mt-3">
+        <p class="baris-kosong px-4 py-6 text-center text-body-sm text-muted">Belum ada pemasukan.</p>
+        {{range .Baris}}
+        <div id="{{$.DOMID}}-{{.ID}}" class="list-baris">
+            <p class="min-w-0 text-body-sm">{{.Nama}}</p>
+            <div class="flex flex-col items-end gap-1 lg:flex-row lg:items-center lg:gap-4">
+                <p class="nominal font-semibold text-chart-pemasukan">{{rupiah .Nominal}}</p>
+                <div class="flex gap-2">
+                    <button type="button" class="btn btn-sm btn-ghost" hx-get="{{$.Dasar}}{{.ID}}/edit" hx-target="#modal-isi">Edit</button>
+                    <button type="button" class="btn btn-sm btn-destructive" data-hapus-url="{{$.Dasar}}{{.ID}}" data-hapus-target="#{{$.DOMID}}"
+                        data-hapus-judul="Hapus pemasukan {{.Nama}}?" data-hapus-teks="Baris pemasukan ini dihapus. Hanya rencana, tidak ada transaksi yang berubah.">Hapus</button>
+                </div>
+            </div>
+        </div>
+        {{end}}
+    </div>
+</div>

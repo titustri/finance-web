@@ -1,0 +1,23 @@
+<h2 id="modal-judul" class="text-h2">{{if .ID}}Edit rekening{{else}}Tambah rekening{{end}}</h2>
+<form class="mt-6 space-y-4" hx-disabled-elt="find button[type='submit']" {{if .ID}}hx-put="/rekening/{{.ID}}" hx-target="#rekening-{{.ID}}" hx-swap="outerHTML"{{else}}method="post" action="/rekening" hx-post="/rekening" hx-target="#rekening-list" hx-swap="beforeend"{{end}}>
+    <div>
+        <label class="label" for="nama_bank">Nama bank</label>
+        <input class="input" id="nama_bank" name="nama_bank" value="{{.NamaBank}}" maxlength="100" required>
+    </div>
+    <div>
+        <label class="label" for="nama_rekening">Nama/nomor rekening</label>
+        <input class="input" id="nama_rekening" name="nama_rekening" value="{{.NamaRekening}}" maxlength="100">
+    </div>
+    <div>
+        <label class="label" for="saldo_awal">Saldo awal</label>
+        <div class="input-rp">
+            <span>Rp</span>
+            <input class="input" type="number" id="saldo_awal" data-uang name="saldo_awal" value="{{.SaldoAwal}}" min="0" step="1" inputmode="numeric" required>
+        </div>
+    </div>
+    <div id="pesan-form">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end gap-2">
+        <a href="/rekening" class="btn btn-secondary" data-tutup-modal>Batal</a>
+        <button type="submit" class="btn btn-primary"><span class="label-idle">Simpan</span><span class="label-loading">Menyimpan...</span></button>
+    </div>
+</form>

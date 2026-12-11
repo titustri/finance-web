@@ -1,0 +1,20 @@
+<h2 id="modal-judul" class="text-h2">{{if .ID}}Edit kategori{{else}}Tambah kategori{{end}}</h2>
+<form class="mt-6 space-y-4" hx-disabled-elt="find button[type='submit']" {{if .ID}}hx-put="/kategori/{{.ID}}" hx-target="#kategori-{{.ID}}" hx-swap="outerHTML"{{else}}method="post" action="/kategori" hx-post="/kategori"{{end}}>
+    <div>
+        <label class="label" for="nama">Nama kategori</label>
+        <input class="input" id="nama" name="nama" value="{{.Nama}}" maxlength="100" required>
+    </div>
+    <fieldset>
+        <legend class="label">Jenis</legend>
+        <div class="segmented">
+            <label><input type="radio" name="jenis" value="pemasukan" {{if eq .Jenis "pemasukan"}}checked{{end}} required>Pemasukan</label>
+            <label><input type="radio" name="jenis" value="pengeluaran" {{if eq .Jenis "pengeluaran"}}checked{{end}}>Pengeluaran</label>
+        </div>
+        {{if .ID}}<p class="mt-2 text-small text-muted">Jenis hanya bisa diganti kalau kategori belum dipakai transaksi.</p>{{end}}
+    </fieldset>
+    <div id="pesan-form">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end gap-2">
+        <a href="/kategori" class="btn btn-secondary" data-tutup-modal>Batal</a>
+        <button type="submit" class="btn btn-primary"><span class="label-idle">Simpan</span><span class="label-loading">Menyimpan...</span></button>
+    </div>
+</form>

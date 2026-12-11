@@ -1,0 +1,16 @@
+{{define "title"}}Backup · Keuangan{{end}}
+{{define "menu-backup"}}aktif{{end}}
+{{define "content"}}
+<div class="max-w-160">
+    <h1 class="text-h1">Backup</h1>
+    <section class="card mt-6">
+        <h2 class="text-h2">Download backup</h2>
+        <p class="mt-1 text-caption text-muted">Berisi semua data. Simpan di tempat aman, file ini berisi data keuangan lu.</p>
+        <a class="btn btn-primary mt-4" href="/backup/download">Download backup</a>
+    </section>
+    <section class="card mt-6">
+        <h2 class="text-h2">Restore</h2>
+        <div id="restore" class="mt-4">{{template "backup_restore.html" .}}</div>
+    </section>
+</div>
+{{end}}

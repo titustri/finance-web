@@ -1,0 +1,5 @@
+{{/* Tab Planning (F23): argumen "bulanan" atau "belanja". */}}
+<nav class="flex gap-2" aria-label="Jenis planning">
+    <a href="/planning" class="chip-filter" {{if eq . "bulanan"}}aria-current="page"{{end}}>Bulanan</a>
+    <a href="/belanja" class="chip-filter" {{if eq . "belanja"}}aria-current="page"{{end}}>Belanja</a>
+</nav>

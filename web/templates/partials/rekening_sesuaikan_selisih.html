@@ -1,0 +1,5 @@
+<p id="sesuaikan-selisih" class="mt-2 min-h-5 text-small tabular-nums {{if .Pesan}}text-error{{else if not .Ada}}{{else if gt .Nilai 0}}text-chart-pemasukan{{else if lt .Nilai 0}}text-error{{else}}text-muted{{end}}" aria-live="polite">
+    {{- if .Pesan}}{{.Pesan}}{{else if .Ada}}{{if gt .Nilai 0}}{{bertanda .Nilai}} · dicatat sebagai pemasukan{{else if lt .Nilai 0}}{{bertanda .Nilai}} · dicatat sebagai pengeluaran{{else}}Saldo sudah sesuai{{end}}{{end -}}
+</p>
+{{if .OOB}}{{template "sesuaikan_simpan" .}}{{end}}
+{{define "sesuaikan_simpan"}}<button type="submit" id="sesuaikan-simpan" class="btn btn-primary" {{if .OOB}}hx-swap-oob="true"{{end}} {{if and .Ada (eq .Nilai 0)}}disabled{{end}}><span class="label-idle">Simpan</span><span class="label-loading">Menyimpan...</span></button>{{end}}

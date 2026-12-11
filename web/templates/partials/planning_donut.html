@@ -1,0 +1,39 @@
+{{/* Donut L/P/S/Sisa (F20), data RingkasanPlanning dengan Grup. Segmen dihitung di Go. */}}
+{{if .Donut}}
+<div class="flex flex-col items-center gap-4 lg:flex-row lg:gap-8">
+    <div class="donut" data-chart="donut">
+        <canvas role="img" aria-label="Rencana dari pemasukan: {{range $i, $s := .Donut}}{{if $i}}, {{end}}{{$s.Label}} {{$s.Persen}}{{end}}"></canvas>
+        <script type="application/json">{{.Donut}}</script>
+        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+            {{if .Over}}
+            <p class="text-caption text-error">Lebih</p>
+            <p class="text-body-sm font-semibold tabular-nums text-error">{{rupiah .Lebih}}</p>
+            {{else}}
+            <p class="text-h2 tabular-nums">{{.Terpakai}}</p>
+            <p class="text-caption text-muted">dari pemasukan</p>
+            {{end}}
+        </div>
+    </div>
+    <ul class="flex flex-col gap-1.5 self-stretch text-small text-muted lg:self-center">
+        <li>Pemasukan {{rupiah .Pemasukan}}</li>
+        {{range .Donut}}
+        <li class="flex items-center gap-1.5"><span class="dot dot-{{.Kunci}}"></span>{{.Label}} {{.Persen}} · {{rupiah .Rupiah}}</li>
+        {{end}}
+    </ul>
+</div>
+<details class="lihat-tabel">
+    <summary>Lihat tabel</summary>
+    <div class="tabel-wrap mt-2">
+        <table class="tabel tabel-ringkas">
+            <thead><tr><th>Bagian</th><th class="text-right">Persen</th><th class="text-right">Nominal</th></tr></thead>
+            <tbody>
+                {{range .Donut}}
+                <tr><td>{{.Label}}</td><td class="nominal">{{.Persen}}</td><td class="nominal">{{rupiah .Rupiah}}</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</details>
+{{else}}
+<p class="text-small text-muted">Isi pemasukan dan item untuk melihat grafik</p>
+{{end}}

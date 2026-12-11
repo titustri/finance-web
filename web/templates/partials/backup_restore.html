@@ -1,0 +1,55 @@
+{{if .Hasil}}
+<div class="alert alert-success" role="status">Restore selesai: {{.Hasil.Transaksi}} transaksi, {{.Hasil.Rekening}} rekening</div>
+<a class="btn btn-primary mt-4" href="/">Ke Dashboard</a>
+
+{{else if .Ringkasan}}
+{{with .Ringkasan}}
+<div class="tabel-wrap">
+    <table class="tabel tabel-ringkas">
+        <tbody>
+            <tr><td>Tanggal backup</td><td class="text-right tabular-nums">{{tanggal .Dibuat}} {{.Dibuat.Format "15:04"}}</td></tr>
+            <tr><td>Rekening</td><td class="text-right tabular-nums">{{.Rekening}}</td></tr>
+            <tr><td>Transaksi</td><td class="text-right tabular-nums">{{.Transaksi}}</td></tr>
+            <tr><td>Kategori</td><td class="text-right tabular-nums">{{.Kategori}}</td></tr>
+            <tr><td>Planning</td><td class="text-right tabular-nums">{{.Planning}}</td></tr>
+            <tr><td>Plan belanja</td><td class="text-right tabular-nums">{{.Belanja}}</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="mt-6 flex flex-wrap justify-end gap-2">
+    <a class="btn btn-ghost" href="/backup">Pilih file lain</a>
+    <button type="button" class="btn btn-destructive" data-buka-dialog="konfirmasi-restore">Restore</button>
+</div>
+
+<dialog id="konfirmasi-restore" class="modal" aria-labelledby="konfirmasi-restore-judul">
+    <h2 id="konfirmasi-restore-judul" class="text-h2">Restore semua data?</h2>
+    <p class="mt-2 text-body-sm text-muted">Semua data sekarang diganti isi backup {{tanggal .Dibuat}} {{.Dibuat.Format "15:04"}}. Ini tidak bisa dibatalkan.</p>
+    <div class="alert alert-warning mt-4">Download backup data sekarang dulu, buat jaga-jaga.</div>
+    <a class="btn btn-secondary mt-4" href="/backup/download">Download backup dulu</a>
+    <form class="mt-6 space-y-4" method="post" action="/backup/restore/{{.ID}}" hx-post="/backup/restore/{{.ID}}" hx-target="#restore" hx-disabled-elt="find button[type='submit']">
+        <div>
+            <label class="label" for="konfirmasi">Ketik RESTORE untuk konfirmasi</label>
+            <input class="input" id="konfirmasi" name="konfirmasi" autocomplete="off" autocapitalize="characters" spellcheck="false" required data-cocokkan="RESTORE">
+        </div>
+        <div id="pesan-restore"></div>
+        <div class="flex justify-end gap-2">
+            <button type="button" class="btn btn-secondary" data-tutup-modal>Batal</button>
+            <button type="submit" class="btn btn-destructive" disabled><span class="label-idle">Restore</span><span class="label-loading">Memulihkan...</span></button>
+        </div>
+    </form>
+</dialog>
+{{end}}
+
+{{else}}
+<div class="alert alert-warning" role="note">Restore mengganti SEMUA data sekarang dengan isi backup.</div>
+<form class="mt-4 space-y-4" method="post" action="/backup/restore" enctype="multipart/form-data" hx-post="/backup/restore" hx-encoding="multipart/form-data" hx-target="#restore" hx-disabled-elt="find button[type='submit']">
+    <label class="pilih-file">
+        <span>Pilih file backup .sql.gz (maks 20 MB)</span>
+        <input type="file" name="file" accept=".gz,application/gzip" required data-maks-byte="20971520" data-maks-pesan="File backup maksimal 20 MB.">
+    </label>
+    <div class="empty:hidden" data-pesan-error>{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end">
+        <button type="submit" class="btn btn-secondary"><span class="label-idle">Periksa</span><span class="label-loading">Memeriksa...</span></button>
+    </div>
+</form>
+{{end}}

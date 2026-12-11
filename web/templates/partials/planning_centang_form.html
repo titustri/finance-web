@@ -1,0 +1,40 @@
+<h2 id="modal-judul" class="text-h2">Centang {{.Item.Nama}}</h2>
+<p class="mt-1 text-body-sm text-muted">{{if eq .Item.Jenis "transfer"}}Transfer ke {{.Item.NamaBankTujuan.String}}{{with .Item.NamaRekeningTujuan.String}} · {{.}}{{end}}{{else}}Pengeluaran · {{.Item.NamaKategori.String}}{{end}} · rencana {{rupiah .Item.Nominal}}</p>
+<form class="mt-6 space-y-4" method="post" action="/planning/item/{{.Item.ID}}/centang" hx-post="/planning/item/{{.Item.ID}}/centang" hx-target="#planning-item-{{.Item.ID}}" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
+    <div>
+        <label class="label" for="rekening_id">Rekening sumber</label>
+        <select class="input" id="rekening_id" name="rekening_id" required>
+            <option value="">Pilih rekening</option>
+            {{range .Rekening}}
+            <option value="{{.ID}}" {{if eq .ID $.RekeningID}}selected{{end}}>{{.NamaBank}}{{with .NamaRekening.String}} · {{.}}{{end}}</option>
+            {{end}}
+        </select>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+            <label class="label" for="jumlah">Nominal</label>
+            <div class="input-rp">
+                <span>Rp</span>
+                <input class="input" type="number" id="jumlah" data-uang name="jumlah" value="{{.Jumlah}}" min="1" step="1" inputmode="numeric" required>
+            </div>
+        </div>
+        {{if eq .Item.Jenis "transfer"}}
+        <div>
+            <label class="label" for="biaya_admin">Biaya admin</label>
+            <div class="input-rp">
+                <span>Rp</span>
+                <input class="input" type="number" id="biaya_admin" data-uang name="biaya_admin" value="{{.BiayaAdmin}}" min="0" step="1" inputmode="numeric">
+            </div>
+        </div>
+        {{end}}
+        <div>
+            <label class="label" for="tanggal">Tanggal</label>
+            <input class="input" type="date" id="tanggal" name="tanggal" value="{{.Tanggal}}" required>
+        </div>
+    </div>
+    <div id="pesan-form">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end gap-2">
+        <a href="/planning/{{.Item.Bulan.Format "2006-01"}}" class="btn btn-secondary" data-tutup-modal>Batal</a>
+        <button type="submit" class="btn btn-primary"><span class="label-idle">Simpan</span><span class="label-loading">Menyimpan...</span></button>
+    </div>
+</form>

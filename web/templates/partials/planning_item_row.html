@@ -1,0 +1,32 @@
+<div id="planning-item-{{.ID}}" class="list-baris">
+    <div class="flex min-w-0 items-center gap-3">
+        {{if .TransaksiID.Valid}}
+        <button type="button" class="checkbox" role="checkbox" aria-checked="true" aria-label="Batalkan centang {{.Nama}}"
+            data-hapus-url="/planning/item/{{.ID}}/centang" data-hapus-target="#planning-item-{{.ID}}" data-hapus-tombol="Batalkan centang"
+            data-hapus-judul="Batalkan centang {{.Nama}}?" data-hapus-teks="Transaksi hasil centang dihapus dan saldo rekening dihitung ulang.">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+        </button>
+        {{else}}
+        <button type="button" class="checkbox" role="checkbox" aria-checked="false" aria-label="Centang {{.Nama}}" hx-get="/planning/item/{{.ID}}/centang" hx-target="#modal-isi"></button>
+        {{end}}
+        <div class="min-w-0">
+            <p class="text-body-sm {{if .TransaksiID.Valid}}text-muted line-through{{end}}">{{.Nama}}</p>
+            <p class="text-small text-muted">{{if eq .Jenis "transfer"}}Transfer ke {{.NamaBankTujuan.String}}{{with .NamaRekeningTujuan.String}} · {{.}}{{end}}{{else}}{{.NamaKategori.String}}{{end}}{{with .Catatan.String}} · {{.}}{{end}}</p>
+        </div>
+    </div>
+    <div class="flex flex-col items-end gap-1 lg:flex-row lg:items-center lg:gap-4">
+        <div class="text-right">
+            <p class="nominal font-semibold">{{rupiah .Nominal}}</p>
+            {{if .Realisasi.Valid}}
+            <p class="text-caption tracking-normal">Realisasi {{rupiah .Realisasi.Int64}}</p>
+            {{with selisih .Realisasi.Int64 .Nominal}}<p class="text-caption tracking-normal text-muted">{{.}}</p>{{end}}
+            {{end}}
+        </div>
+        {{if not .TransaksiID.Valid}}
+        <div class="flex gap-2">
+            <button type="button" class="btn btn-sm btn-ghost" hx-get="/planning/item/{{.ID}}/edit" hx-target="#modal-isi">Edit</button>
+            <button type="button" class="btn btn-sm btn-destructive" data-hapus-url="/planning/item/{{.ID}}" data-hapus-target="#planning-item-{{.ID}}" data-hapus-judul="Hapus item {{.Nama}}?" data-hapus-teks="Item dihapus dari planning bulan ini.">Hapus</button>
+        </div>
+        {{end}}
+    </div>
+</div>

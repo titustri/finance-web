@@ -1,0 +1,26 @@
+<div id="belanja-item-{{.ID}}" class="list-baris flex-wrap gap-y-1 lg:flex-nowrap">
+    <div class="flex min-w-0 flex-1 items-start gap-3">
+        {{if not .Arsip}}
+        <button type="button" class="checkbox mt-0.5" role="checkbox" aria-checked="{{.Dibeli}}" aria-label="{{if .Dibeli}}Batal dibeli{{else}}Tandai dibeli{{end}} {{.Nama}}"
+            {{if .Dibeli}}hx-delete{{else}}hx-post{{end}}="/belanja/item/{{.ID}}/dibeli" hx-target="#belanja-item-{{.ID}}" hx-swap="outerHTML">
+            {{if .Dibeli}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>{{end}}
+        </button>
+        {{end}}
+        <div class="min-w-0">
+            <p class="text-body-sm break-words {{if .Dibeli}}text-muted line-through{{end}}">{{.Nama}}{{if and .Arsip .Dibeli}}<span class="sr-only"> (dibeli)</span>{{end}}</p>
+            <p class="flex flex-wrap items-center gap-x-2 text-small text-muted">
+                <span class="tabular-nums">{{rupiah .Harga}} × {{.Jumlah}}</span>
+                {{with .Domain}}<a href="{{$.Url.String}}" target="_blank" rel="noopener noreferrer nofollow" class="inline-flex items-center gap-1 text-chart-pemasukan hover:underline">{{.}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg><span class="sr-only"> (tab baru)</span></a>{{end}}
+            </p>
+            {{with .Catatan.String}}<p class="text-small break-words text-muted">{{.}}</p>{{end}}
+        </div>
+    </div>
+    <p class="nominal shrink-0 font-semibold {{if .Dibeli}}text-muted{{end}}">{{rupiah .Subtotal}}</p>
+    {{if not .Arsip}}
+    {{/* HP: aksi turun ke baris sendiri supaya kolom nama/link tidak sempit. */}}
+    <div class="flex shrink-0 gap-2 max-lg:w-full max-lg:justify-end">
+        <button type="button" class="btn btn-sm btn-ghost" hx-get="/belanja/item/{{.ID}}/edit" hx-target="#modal-isi">Edit</button>
+        <button type="button" class="btn btn-sm btn-destructive" data-hapus-url="/belanja/item/{{.ID}}" data-hapus-target="#belanja-item-{{.ID}}" data-hapus-judul="Hapus barang {{.Nama}}?" data-hapus-teks="Barang dihapus dari plan ini.">Hapus</button>
+    </div>
+    {{end}}
+</div>

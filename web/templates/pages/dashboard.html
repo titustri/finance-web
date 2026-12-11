@@ -1,0 +1,60 @@
+{{define "menu-dashboard"}}aktif{{end}}
+{{define "content"}}
+<h1 class="text-h1">Dashboard</h1>
+
+<section class="card-inverse mt-6">
+    <p class="text-caption text-subtle uppercase">Total saldo</p>
+    <p id="total-saldo" class="mt-2 text-hero-sm tabular-nums lg:text-hero">{{rupiah .Saldo.Total}}</p>
+</section>
+
+<section class="mt-8">
+    <h2 class="text-h2">Rekening</h2>
+    {{if .Saldo.Rekening}}
+    <div class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {{range .Saldo.Rekening}}
+        <article id="saldo-rekening-{{.ID}}" class="card">
+            <p class="text-caption text-muted uppercase">{{.NamaBank}}</p>
+            <p class="text-body-sm text-muted">{{with .NamaRekening.String}}{{.}}{{else}}&nbsp;{{end}}</p>
+            <p class="mt-2 text-amount tabular-nums">{{rupiah .Saldo}}</p>
+        </article>
+        {{end}}
+    </div>
+    {{else}}
+    <div class="card mt-4 text-center">
+        <p class="text-body text-muted">Belum ada rekening.</p>
+        <a href="/rekening/new" class="btn btn-primary mt-4">Tambah rekening</a>
+    </div>
+    {{end}}
+</section>
+
+{{template "analitik.html" .Analitik}}
+
+{{template "analitik_tahunan.html" .Heatmap}}
+
+<section class="mt-8">
+    <div class="flex items-center justify-between gap-4">
+        <h2 class="text-h2">Transaksi terakhir</h2>
+        {{if .Transaksi}}<a href="/transaksi" class="btn btn-sm btn-ghost">Lihat semua</a>{{end}}
+    </div>
+    {{if .Transaksi}}
+    <div class="list mt-4">
+        {{range .Transaksi}}
+        <div class="list-baris">
+            <div class="min-w-0">
+                <p class="text-body-sm">{{template "keterangan" .}}</p>
+                <p class="text-small text-muted">{{tanggal .Tanggal}} · {{template "rekening" .}}</p>
+            </div>
+            {{template "nominal" .}}
+        </div>
+        {{end}}
+    </div>
+    {{else}}
+    <div class="card mt-4 text-center">
+        <p class="text-body text-muted">Belum ada transaksi.</p>
+        <a href="/transaksi" class="btn btn-primary mt-4">Catat transaksi</a>
+    </div>
+    {{end}}
+</section>
+<script src="/static/chart.umd.min.js" defer></script>
+<script src="/static/charts.js" defer></script>
+{{end}}

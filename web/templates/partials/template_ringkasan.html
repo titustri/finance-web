@@ -1,0 +1,6 @@
+<section id="template-ringkasan" class="card mt-6" {{if .OOB}}hx-swap-oob="true"{{end}}>
+    <p class="text-caption text-muted uppercase">Ringkasan template</p>
+    {{template "planning_bar.html" .RingkasanPlanning}}
+    {{if not .Event}}<div class="mt-6">{{template "planning_donut.html" .RingkasanPlanning}}</div>{{end}}
+    {{if .Over}}<div class="alert alert-error mt-4" role="alert">Rencana melebihi pemasukan {{rupiah .Lebih}}</div>{{end}}
+</section>

@@ -1,0 +1,31 @@
+{{define "title"}}Rekening · Keuangan{{end}}
+{{define "menu-rekening"}}aktif{{end}}
+{{define "content"}}
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-h1">Rekening</h1>
+    <a href="/rekening/new" class="btn btn-primary" hx-get="/rekening/new" hx-target="#modal-isi">Tambah rekening</a>
+</div>
+{{with .Form}}<dialog class="modal" open>{{template "rekening_form.html" .}}</dialog>{{end}}
+{{with .Sesuaikan}}<dialog class="modal" open>{{template "rekening_sesuaikan.html" .}}</dialog>{{end}}
+<div class="tabel-wrap mt-6">
+    <table class="tabel">
+        <thead>
+            <tr>
+                <th>Bank</th>
+                <th>Nama/nomor rekening</th>
+                <th class="text-right">Saldo awal</th>
+                <th><span class="sr-only">Aksi</span></th>
+            </tr>
+        </thead>
+        <tbody id="rekening-list">
+            <tr class="baris-kosong">
+                <td colspan="4" class="py-12 text-center">
+                    <p class="text-body text-muted">Belum ada rekening.</p>
+                    <a href="/rekening/new" class="btn btn-primary mt-4" hx-get="/rekening/new" hx-target="#modal-isi">Tambah rekening</a>
+                </td>
+            </tr>
+            {{range .Rekening}}{{template "rekening_row.html" .}}{{end}}
+        </tbody>
+    </table>
+</div>
+{{end}}

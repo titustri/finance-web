@@ -1,0 +1,43 @@
+{{define "title"}}Planning belanja · Keuangan{{end}}
+{{define "menu-planning"}}aktif{{end}}
+{{define "content"}}
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-4">
+        <h1 class="text-h1">Planning</h1>
+        {{template "planning_tab.html" "belanja"}}
+    </div>
+    <a href="/belanja/new" class="btn btn-primary" hx-get="/belanja/new" hx-target="#modal-isi">Buat plan belanja</a>
+</div>
+<nav class="mt-6 flex gap-2" aria-label="Status plan">
+    <a href="/belanja" class="chip-filter" {{if not .Arsip}}aria-current="page"{{end}}>Aktif</a>
+    <a href="/belanja?arsip=1" class="chip-filter" {{if .Arsip}}aria-current="page"{{end}}>Arsip</a>
+</nav>
+{{with .Form}}<dialog class="modal" open>{{template "belanja_form.html" .}}</dialog>{{end}}
+{{if .Plans}}
+<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+    {{range .Plans}}
+    <a href="/belanja/{{.ID}}" id="belanja-plan-{{.ID}}" class="card block min-w-0 transition-colors duration-150 hover:border-subtle">
+        <p class="truncate text-h2">{{.Nama}}</p>
+        {{with .Ringkasan}}
+        <p class="text-caption text-muted">Budget {{rupiah .Budget}}</p>
+        <p class="mt-3 text-amount tabular-nums">{{rupiah .Total}}</p>
+        <p class="text-body-sm tabular-nums {{if .Over}}text-error{{else}}text-muted{{end}}">{{if .Over}}Lebih {{rupiah .Lebih}}{{else}}Sisa {{rupiah .Sisa}}{{end}}</p>
+        <div class="mt-4 flex items-center gap-3">
+            <div class="progres" role="progressbar" aria-label="Barang dibeli" aria-valuemin="0" aria-valuemax="{{.JumlahBarang}}" aria-valuenow="{{.JumlahDibeli}}"><div style="width: {{.ProgresCSS}}"></div></div>
+            <p class="shrink-0 text-small text-muted tabular-nums">{{.JumlahDibeli}}/{{.JumlahBarang}} dibeli</p>
+        </div>
+        {{end}}
+    </a>
+    {{end}}
+</div>
+{{else}}
+<div class="card mt-4 text-center">
+    {{if .Arsip}}
+    <p class="text-body text-muted">Belum ada plan yang diarsip.</p>
+    {{else}}
+    <p class="text-body text-muted">Belum ada plan belanja.</p>
+    <a href="/belanja/new" class="btn btn-primary mt-4" hx-get="/belanja/new" hx-target="#modal-isi">Buat plan belanja</a>
+    {{end}}
+</div>
+{{end}}
+{{end}}

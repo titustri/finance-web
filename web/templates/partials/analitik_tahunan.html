@@ -1,0 +1,57 @@
+<section id="heatmap" class="mt-8">
+    <article class="card">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h2 class="text-h2">Pengeluaran per kategori</h2>
+                <p class="mt-2 flex items-center gap-1 text-caption text-muted" aria-hidden="true">
+                    Kecil
+                    <span class="heat-legenda heat-1"></span><span class="heat-legenda heat-2"></span><span class="heat-legenda heat-3"></span><span class="heat-legenda heat-4"></span><span class="heat-legenda heat-5"></span>
+                    Besar
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a class="btn btn-sm btn-secondary" href="/?tahun={{.Sebelum}}" hx-get="/analitik/tahunan?tahun={{.Sebelum}}" hx-target="#heatmap" hx-swap="outerHTML" aria-label="Tahun sebelumnya">‹</a>
+                <p class="min-w-14 text-center text-body-sm font-medium">{{.Tahun}}</p>
+                <a class="btn btn-sm btn-secondary" href="/?tahun={{.Sesudah}}" hx-get="/analitik/tahunan?tahun={{.Sesudah}}" hx-target="#heatmap" hx-swap="outerHTML" aria-label="Tahun berikutnya">›</a>
+            </div>
+        </div>
+        {{if .Kosong}}
+        <p class="mt-6 text-center text-body text-muted">Belum ada pengeluaran di {{.Tahun}}.</p>
+        {{else}}
+        <div class="heatmap-wrap mt-4">
+            <table class="heatmap">
+                <caption class="sr-only">Pengeluaran per kategori per bulan, {{.Tahun}}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Kategori</th>
+                        <th scope="col">Jan</th><th scope="col">Feb</th><th scope="col">Mar</th><th scope="col">Apr</th>
+                        <th scope="col">Mei</th><th scope="col">Jun</th><th scope="col">Jul</th><th scope="col">Agu</th>
+                        <th scope="col">Sep</th><th scope="col">Okt</th><th scope="col">Nov</th><th scope="col">Des</th>
+                        <th scope="col" class="heat-total">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Baris}}{{$nama := .Nama}}
+                    <tr>
+                        <th scope="row" title="{{$nama}}">{{$nama}}</th>
+                        {{range .Sel}}
+                        {{if .Kosong}}<td class="heat heat-kosong"></td>
+                        {{else}}<td class="heat heat-{{.Tingkat}}{{if .Satu}} heat-satu{{end}}" title="{{$nama}} · {{bulanSingkat .Bulan}} · {{rupiah .Nilai}}"><span aria-hidden="true">{{if .Nilai}}{{ringkas .Nilai}}{{else}}–{{end}}</span><span class="sr-only">{{$nama}} {{bulanSingkat .Bulan}}: {{rupiah .Nilai}}{{if .Satu}}, terbesar bulan ini{{end}}</span>{{if .Satu}}<span class="heat-tanda" aria-hidden="true">#1</span>{{end}}</td>
+                        {{end}}
+                        {{end}}
+                        <td class="heat-total" title="{{$nama}} · {{rupiah .Total}}">{{ringkas .Total}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">Total</th>
+                        {{range .TotalBulan}}<td class="heat-total"{{if not .Kosong}} title="Total · {{bulanSingkat .Bulan}} · {{rupiah .Nilai}}"{{end}}>{{if not .Kosong}}{{ringkas .Nilai}}{{end}}</td>{{end}}
+                        <td class="heat-total" title="Total {{.Tahun}} · {{rupiah .Total}}">{{ringkas .Total}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {{end}}
+    </article>
+</section>

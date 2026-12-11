@@ -1,0 +1,16 @@
+{{define "title"}}Profil · Keuangan{{end}}
+{{define "menu-profil"}}aktif{{end}}
+{{define "content"}}
+<div class="max-w-160">
+    <h1 class="text-h1">Profil</h1>
+    <p id="profil-login" class="mt-1 text-caption text-muted">Login sebagai {{.Login}}</p>
+    <section class="card mt-6">
+        <h2 class="text-h2">Ganti username</h2>
+        {{template "profil_username.html" .Username}}
+    </section>
+    <section class="card mt-6">
+        <h2 class="text-h2">Ganti password</h2>
+        {{template "profil_password.html" .Password}}
+    </section>
+</div>
+{{end}}

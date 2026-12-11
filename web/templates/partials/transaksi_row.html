@@ -1,0 +1,24 @@
+<tr id="transaksi-{{.ID}}">
+    <td class="sel-hp">
+        <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+                <p class="font-medium">{{template "keterangan" .}}</p>
+                <p class="text-small text-muted">{{tanggal .Tanggal}} · {{template "rekening" .}}</p>
+            </div>
+            {{template "nominal" .}}
+        </div>
+        {{with .Catatan.String}}<p class="mt-1 text-small text-muted">{{.}}</p>{{end}}
+        <div class="mt-2 flex justify-end gap-2">{{template "transaksi_aksi" .}}</div>
+    </td>
+    <td class="sel-desktop whitespace-nowrap">{{tanggal .Tanggal}}</td>
+    <td class="sel-desktop"><span class="chip chip-{{.Jenis}}">{{.Jenis}}</span></td>
+    <td class="sel-desktop">{{template "rekening" .}}</td>
+    <td class="sel-desktop">{{.NamaKategori.String}}</td>
+    <td class="sel-desktop text-muted">{{.Catatan.String}}</td>
+    <td class="sel-desktop">{{template "nominal" .}}</td>
+    <td class="sel-desktop"><div class="flex justify-end gap-2">{{template "transaksi_aksi" .}}</div></td>
+</tr>
+{{define "keterangan"}}{{if eq .Jenis "transfer"}}Transfer{{else}}{{.NamaKategori.String}}{{end}}{{end}}
+{{define "rekening"}}{{.NamaBank}}{{with .NamaRekening.String}} · {{.}}{{end}}{{if eq .Jenis "transfer"}} → {{.NamaBankTujuan.String}}{{with .NamaRekeningTujuan.String}} · {{.}}{{end}}{{end}}{{end}}
+{{define "nominal"}}<div class="nominal font-semibold">{{if eq .Jenis "pemasukan"}}<span class="text-success">+{{rupiah .Jumlah}}</span>{{else if eq .Jenis "pengeluaran"}}<span class="text-error">−{{rupiah .Jumlah}}</span>{{else}}<span>{{rupiah .Jumlah}}</span>{{if .BiayaAdmin}}<p class="text-small font-normal text-error">+ admin {{rupiah .BiayaAdmin}}</p>{{end}}{{end}}</div>{{end}}
+{{define "transaksi_aksi"}}<button type="button" class="btn btn-sm btn-ghost" hx-get="/transaksi/{{.ID}}/edit" hx-target="#modal-isi">Edit</button><button type="button" class="btn btn-sm btn-destructive" data-hapus-url="/transaksi/{{.ID}}" data-hapus-target="#transaksi-{{.ID}}" data-hapus-judul="Hapus transaksi?" data-hapus-teks="{{.Jenis}} {{rupiah .Jumlah}}, {{tanggal .Tanggal}}. Saldo rekening terkait dihitung ulang.">Hapus</button>{{end}}

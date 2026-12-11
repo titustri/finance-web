@@ -1,0 +1,13 @@
+<div id="template-item-{{.ID}}" class="list-baris">
+    <div class="min-w-0">
+        <p class="text-body-sm">{{.Nama}}</p>
+        <p class="text-small text-muted">{{if eq .Jenis "transfer"}}Transfer ke {{.NamaBankTujuan.String}}{{with .NamaRekeningTujuan.String}} · {{.}}{{end}}{{else}}{{.NamaKategori.String}}{{end}}{{with .Catatan.String}} · {{.}}{{end}}</p>
+    </div>
+    <div class="flex flex-col items-end gap-1 lg:flex-row lg:items-center lg:gap-4">
+        <p class="nominal font-semibold">{{rupiah .Nominal}}</p>
+        <div class="flex gap-2">
+            <button type="button" class="btn btn-sm btn-ghost" hx-get="/planning/template/item/{{.ID}}/edit" hx-target="#modal-isi">Edit</button>
+            <button type="button" class="btn btn-sm btn-destructive" data-hapus-url="/planning/template/item/{{.ID}}" data-hapus-target="#template-item-{{.ID}}" data-hapus-judul="Hapus item {{.Nama}}?" data-hapus-teks="Item dihapus dari template. Planning yang sudah disalin tidak berubah.">Hapus</button>
+        </div>
+    </div>
+</div>

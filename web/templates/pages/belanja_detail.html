@@ -1,0 +1,52 @@
+{{define "title"}}{{.Plan.Nama}} · Planning belanja · Keuangan{{end}}
+{{define "menu-planning"}}aktif{{end}}
+{{define "content"}}
+{{$id := .Plan.ID}}
+<a href="/belanja{{if .Plan.Diarsip}}?arsip=1{{end}}" class="btn btn-sm btn-ghost">‹ Belanja</a>
+<div class="mt-2 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
+        <h1 id="belanja-nama" class="min-w-0 text-h1 break-words">{{.Plan.Nama}}</h1>
+        {{if .Plan.Diarsip}}<span class="chip chip-event">Arsip</span>{{end}}
+    </div>
+    <div class="flex flex-wrap gap-2">
+        {{if .Plan.Diarsip}}
+        <button type="button" class="btn btn-sm btn-secondary" hx-post="/belanja/{{$id}}/kembalikan" hx-disabled-elt="this">Kembalikan</button>
+        {{else}}
+        <a href="/belanja/{{$id}}/edit" class="btn btn-sm btn-secondary" hx-get="/belanja/{{$id}}/edit" hx-target="#modal-isi">Edit</a>
+        <form method="post" action="/belanja/{{$id}}/arsip" hx-post="/belanja/{{$id}}/arsip" hx-disabled-elt="find button"><button type="submit" class="btn btn-sm btn-secondary">Arsipkan</button></form>
+        {{end}}
+        <button type="button" class="btn btn-sm btn-destructive" data-hapus-url="/belanja/{{$id}}" data-hapus-target="#belanja-isi"
+            data-hapus-judul="Hapus plan {{.Plan.Nama}}?" data-hapus-teks="Plan dan semua barangnya dihapus. Transaksi tidak berubah.">Hapus</button>
+    </div>
+</div>
+<div id="pesan-belanja" class="mt-4">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+{{with .Form}}<dialog class="modal" open>{{template "belanja_form.html" .}}</dialog>{{end}}
+{{with .ItemForm}}<dialog class="modal" open>{{template "belanja_item_form.html" .}}</dialog>{{end}}
+
+<div id="belanja-isi">
+    {{template "belanja_ringkasan.html" .Ringkasan}}
+    <section class="belanja-barang card mt-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <h2 class="text-h2">Barang</h2>
+            {{if not .Plan.Diarsip}}<a href="/belanja/{{$id}}/item/new" class="btn btn-sm btn-secondary" hx-get="/belanja/{{$id}}/item/new" hx-target="#modal-isi">Tambah barang</a>{{end}}
+        </div>
+        <div class="belanja-kosong mt-4 text-center">
+            <p class="text-body text-muted">Belum ada barang</p>
+            {{if not .Plan.Diarsip}}<a href="/belanja/{{$id}}/item/new" class="btn btn-primary mt-4" hx-get="/belanja/{{$id}}/item/new" hx-target="#modal-isi">Tambah barang</a>{{end}}
+        </div>
+        {{range .Grup}}
+        <div class="belanja-grup mt-6">
+            <div class="flex items-center justify-between gap-4">
+                <h3 class="text-caption text-muted uppercase">{{.Judul}}</h3>
+                <p id="belanja-subtotal-{{.Prioritas}}" class="text-body-sm font-semibold tabular-nums">{{rupiah .Subtotal}}</p>
+            </div>
+            <div id="belanja-list-{{.Prioritas}}" class="list mt-2">
+                {{range .Baris}}{{template "belanja_item_row.html" .}}{{end}}
+            </div>
+        </div>
+        {{end}}
+    </section>
+</div>
+<script src="/static/chart.umd.min.js" defer></script>
+<script src="/static/charts.js" defer></script>
+{{end}}

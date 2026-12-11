@@ -1,0 +1,9 @@
+version: "2"
+sql:
+  - engine: mysql
+    schema: migrations
+    queries: internal/repository/query
+    gen:
+      go:
+        package: repository
+        out: internal/repository

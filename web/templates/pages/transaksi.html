@@ -1,0 +1,73 @@
+{{define "title"}}Transaksi · Keuangan{{end}}
+{{define "menu-transaksi"}}aktif{{end}}
+{{define "content"}}
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-h1">Transaksi</h1>
+    <div class="flex flex-wrap gap-2">
+        <a href="/transaksi/hapus-massal" class="btn btn-ghost" hx-get="/transaksi/hapus-massal" hx-target="#modal-isi">Hapus massal</a>
+        <a href="/transaksi/import" class="btn btn-secondary">Import</a>
+        <a href="/transaksi/new?jenis=pemasukan" class="btn btn-secondary" hx-get="/transaksi/new?jenis=pemasukan" hx-target="#modal-isi">+ Pemasukan</a>
+        <a href="/transaksi/new?jenis=pengeluaran" class="btn btn-secondary" hx-get="/transaksi/new?jenis=pengeluaran" hx-target="#modal-isi">− Pengeluaran</a>
+        <a href="/transaksi/new?jenis=transfer" class="btn btn-primary" hx-get="/transaksi/new?jenis=transfer" hx-target="#modal-isi">Transfer</a>
+    </div>
+</div>
+{{with .Form}}<dialog class="modal" open>{{template "transaksi_form.html" .}}</dialog>{{end}}
+{{with .HapusMassal}}<dialog class="modal" open>{{template "transaksi_hapus_massal.html" .}}</dialog>{{end}}
+
+{{/* Satu form untuk cari (F27) + filter (F7), supaya keduanya selalu ikut terkirim. */}}
+<form class="mt-6 space-y-4" method="get" action="/transaksi" hx-get="/transaksi" hx-target="#riwayat" hx-push-url="true">
+    <div class="cari">
+        <svg class="cari-ikon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input" type="search" name="q" value="{{.Riwayat.Filter.Q}}" maxlength="100" placeholder="Cari catatan..." aria-label="Cari catatan" autocomplete="off"
+            hx-get="/transaksi" hx-trigger="input changed delay:300ms, search" hx-target="#riwayat" hx-push-url="true" hx-include="closest form">
+        <button type="button" class="cari-hapus" data-hapus-cari aria-label="Hapus kata cari">×</button>
+    </div>
+    <details class="card p-4" {{if .Riwayat.Filter.Aktif}}open{{end}}>
+    <summary class="cursor-pointer text-body-sm font-medium">Filter</summary>
+    <div class="mt-4 space-y-4">
+        <fieldset>
+            <legend class="label">Jenis</legend>
+            <div class="flex flex-wrap gap-2">
+                <label class="chip-filter"><input type="radio" name="jenis" value="" {{if not .Riwayat.Filter.Jenis}}checked{{end}}>Semua</label>
+                {{range $j := .JenisList}}
+                <label class="chip-filter"><input type="radio" name="jenis" value="{{$j}}" {{if eq $j $.Riwayat.Filter.Jenis}}checked{{end}}>{{$j}}</label>
+                {{end}}
+            </div>
+        </fieldset>
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div>
+                <label class="label" for="filter-rekening">Rekening</label>
+                <select class="input" id="filter-rekening" name="rekening_id">
+                    <option value="">Semua rekening</option>
+                    {{range .Rekening}}
+                    <option value="{{.ID}}" {{if eq .ID $.Riwayat.Filter.RekeningID}}selected{{end}}>{{.NamaBank}}{{with .NamaRekening.String}} · {{.}}{{end}}</option>
+                    {{end}}
+                </select>
+            </div>
+            <div>
+                <label class="label" for="filter-kategori">Kategori</label>
+                <select class="input" id="filter-kategori" name="kategori_id">
+                    <option value="">Semua kategori</option>
+                    {{with .KategoriPemasukan}}<optgroup label="Pemasukan">{{range .}}<option value="{{.ID}}" {{if eq .ID $.Riwayat.Filter.KategoriID}}selected{{end}}>{{.Nama}}</option>{{end}}</optgroup>{{end}}
+                    {{with .KategoriPengeluaran}}<optgroup label="Pengeluaran">{{range .}}<option value="{{.ID}}" {{if eq .ID $.Riwayat.Filter.KategoriID}}selected{{end}}>{{.Nama}}</option>{{end}}</optgroup>{{end}}
+                </select>
+            </div>
+            <div>
+                <label class="label" for="filter-dari">Dari tanggal</label>
+                <input class="input" type="date" id="filter-dari" name="dari" value="{{.Riwayat.Filter.Dari}}">
+            </div>
+            <div>
+                <label class="label" for="filter-sampai">Sampai tanggal</label>
+                <input class="input" type="date" id="filter-sampai" name="sampai" value="{{.Riwayat.Filter.Sampai}}">
+            </div>
+        </div>
+        <div class="flex justify-end gap-2">
+            <a href="/transaksi" class="btn btn-secondary">Reset</a>
+            <button type="submit" class="btn btn-primary">Terapkan</button>
+        </div>
+    </div>
+    </details>
+</form>
+
+<div id="riwayat" class="mt-6">{{template "transaksi_riwayat.html" .Riwayat}}</div>
+{{end}}

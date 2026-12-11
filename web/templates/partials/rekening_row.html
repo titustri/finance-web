@@ -1,0 +1,17 @@
+<tr id="rekening-{{.ID}}">
+    <td class="sel-hp">
+        <div class="flex items-center justify-between gap-4">
+            <div>
+                <p class="font-medium">{{.NamaBank}}</p>
+                <p class="text-caption tracking-normal text-muted">{{with .NamaRekening.String}}{{.}} · {{end}}saldo awal</p>
+            </div>
+            <p class="nominal">{{rupiah .SaldoAwal}}</p>
+        </div>
+        <div class="mt-2 flex justify-end gap-2">{{template "rekening_aksi" .}}</div>
+    </td>
+    <td class="sel-desktop font-medium">{{.NamaBank}}</td>
+    <td class="sel-desktop text-muted">{{.NamaRekening.String}}</td>
+    <td class="sel-desktop nominal">{{rupiah .SaldoAwal}}</td>
+    <td class="sel-desktop"><div class="flex justify-end gap-2">{{template "rekening_aksi" .}}</div></td>
+</tr>
+{{define "rekening_aksi"}}<button type="button" class="btn btn-sm btn-ghost" hx-get="/rekening/{{.ID}}/sesuaikan" hx-target="#modal-isi">Sesuaikan saldo</button><button type="button" class="btn btn-sm btn-ghost" hx-get="/rekening/{{.ID}}/edit" hx-target="#modal-isi">Edit</button><button type="button" class="btn btn-sm btn-destructive" data-hapus-url="/rekening/{{.ID}}" data-hapus-target="#rekening-{{.ID}}" data-hapus-judul="Hapus rekening {{.NamaBank}}?" data-hapus-teks="Rekening yang masih punya transaksi tidak bisa dihapus.">Hapus</button>{{end}}

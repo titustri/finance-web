@@ -1,0 +1,19 @@
+<h2 id="modal-judul" class="text-h2">{{if .ID}}Edit pemasukan{{else}}Tambah pemasukan{{end}}</h2>
+<form class="mt-6 space-y-4" hx-disabled-elt="find button[type='submit']" hx-target="{{.Target}}" hx-swap="outerHTML" {{if .ID}}hx-put="{{.Aksi}}"{{else}}method="post" action="{{.Aksi}}" hx-post="{{.Aksi}}"{{end}}>
+    <div>
+        <label class="label" for="nama">Nama</label>
+        <input class="input" id="nama" name="nama" value="{{.Nama}}" maxlength="100" placeholder="Gaji" required>
+    </div>
+    <div>
+        <label class="label" for="nominal">Nominal</label>
+        <div class="input-rp">
+            <span>Rp</span>
+            <input class="input" type="number" id="nominal" data-uang name="nominal" value="{{.Nominal}}" min="1" step="1" inputmode="numeric" required>
+        </div>
+    </div>
+    <div id="pesan-form">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end gap-2">
+        <a href="{{.BatalURL}}" class="btn btn-secondary" data-tutup-modal>Batal</a>
+        <button type="submit" class="btn btn-primary"><span class="label-idle">Simpan</span><span class="label-loading">Menyimpan...</span></button>
+    </div>
+</form>

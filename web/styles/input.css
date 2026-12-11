@@ -1,0 +1,555 @@
+/* Sumber Tailwind. Token dari docs/design.md; build: make css -> web/static/app.css. */
+@import "tailwindcss" source(none);
+@source "../templates";
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/static/fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+@theme {
+  /* Hanya palet design.md: warna default Tailwind dimatikan supaya nilai di luar token tidak bisa dipakai. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-primary: #0a0a0a;
+  --color-primary-hover: #27272a;
+  --color-secondary: #ffffff;
+  --color-tertiary: #e4e4e7;
+  --color-muted: #71717a;
+  --color-subtle: #a1a1aa;
+  --color-base: #f4f4f5;
+  --color-card: #ffffff;
+  --color-inverse: #0a0a0a;
+  --color-hover: #fafafa;
+  --color-success: #16a34a;
+  --color-success-bg: #f0fdf4;
+  --color-success-text: #166534;
+  --color-error: #dc2626;
+  --color-error-bg: #fef2f2;
+  --color-error-text: #991b1b;
+  --color-error-border: #fecaca;
+  --color-warning: #ca8a04;
+  --color-warning-bg: #fefce8;
+  --color-warning-text: #854d0e;
+  --color-info: #52525b;
+  --color-info-text: #3f3f46;
+  --color-overlay: rgb(10 10 10 / 0.4);
+  /* Seri grafik F14 (design.md Charts, lolos uji buta warna). */
+  --color-chart-pemasukan: #257de0;
+  --color-chart-pengeluaran: #dc2626;
+
+  --font-*: initial;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-hero: 36px;
+  --text-hero--line-height: 1.1;
+  --text-hero--font-weight: 700;
+  --text-hero-sm: 28px;
+  --text-hero-sm--line-height: 1.1;
+  --text-hero-sm--font-weight: 700;
+  --text-h1: 24px;
+  --text-h1--line-height: 1.25;
+  --text-h1--font-weight: 600;
+  --text-h2: 18px;
+  --text-h2--line-height: 1.3;
+  --text-h2--font-weight: 600;
+  --text-amount: 22px;
+  --text-amount--line-height: 1.2;
+  --text-amount--font-weight: 600;
+  --text-body: 15px;
+  --text-body--line-height: 1.5;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 1.5;
+  --text-small: 13px;
+  --text-small--line-height: 1.4;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.4;
+  --text-caption--font-weight: 500;
+  --text-caption--letter-spacing: 0.04em;
+  --text-nav: 11px;
+  --text-nav--line-height: 1.2;
+  /* Label "#1" di sel heatmap F16 (design.md Heatmap Tahunan). */
+  --text-tiny: 10px;
+  --text-tiny--line-height: 1;
+  --text-tiny--font-weight: 600;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-*: initial;
+  --shadow-sm: 0 1px 2px rgb(10 10 10 / 0.05);
+  --shadow-md: 0 8px 24px rgb(10 10 10 / 0.12);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-primary);
+    background-color: var(--color-base);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background-color: var(--color-overlay);
+  }
+}
+
+@layer components {
+  /* Layout */
+  .sidebar {
+    @apply fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-tertiary bg-card p-4 shadow-sm lg:flex;
+  }
+  .nav-item {
+    @apply flex h-10 items-center gap-3 rounded-md px-3 text-body-sm font-medium text-muted transition-colors duration-150 hover:bg-hover hover:text-primary;
+  }
+  .nav-item.aktif {
+    @apply bg-primary text-secondary hover:bg-primary hover:text-secondary;
+  }
+  .topbar {
+    @apply sticky top-0 z-30 flex h-14 items-center justify-between border-b border-tertiary bg-card px-4 lg:hidden;
+  }
+  .bottom-nav {
+    @apply fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-tertiary bg-card lg:hidden;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bottom-nav-item {
+    @apply flex h-16 flex-col items-center justify-center gap-1 text-nav text-muted;
+  }
+  .bottom-nav-item.aktif {
+    @apply font-semibold text-primary;
+  }
+  .konten {
+    @apply mx-auto max-w-275 px-4 pt-6 pb-24 lg:px-12 lg:py-12;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent px-4 text-body-sm font-medium whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-sm {
+    @apply h-8 px-3 text-small;
+  }
+  .btn-lg {
+    @apply h-12 px-5 text-body;
+  }
+  .btn-primary {
+    @apply bg-primary text-secondary enabled:hover:bg-primary-hover;
+  }
+  .btn-secondary {
+    @apply border-tertiary bg-secondary text-primary enabled:hover:border-primary;
+  }
+  .btn-ghost {
+    @apply bg-transparent text-muted enabled:hover:bg-base enabled:hover:text-primary;
+  }
+  .btn-destructive {
+    @apply border-error-border bg-secondary text-error enabled:hover:bg-error enabled:hover:text-secondary;
+  }
+  /* Teks tombol saat request htmx berjalan (form mendapat class htmx-request). */
+  .label-loading {
+    @apply hidden;
+  }
+  .htmx-request .label-idle {
+    @apply hidden;
+  }
+  .htmx-request .label-loading {
+    @apply inline;
+  }
+
+  /* Cards */
+  .card {
+    @apply rounded-lg border border-tertiary bg-card p-6 shadow-sm;
+  }
+  .card-inverse {
+    @apply rounded-lg bg-inverse p-6 text-secondary shadow-sm;
+  }
+
+  /* Form */
+  .label {
+    @apply mb-2 block text-body-sm font-medium;
+  }
+  .input {
+    @apply block h-10 w-full rounded-md border border-tertiary bg-card px-3 text-body-sm transition-colors duration-150 hover:border-subtle focus:border-primary disabled:border-tertiary disabled:bg-base aria-invalid:border-error;
+  }
+  .input-rp {
+    @apply relative;
+  }
+  .input-rp > span {
+    @apply pointer-events-none absolute inset-y-0 left-3 flex items-center text-body-sm text-muted;
+  }
+  .input-rp > .input {
+    @apply pl-10 text-right tabular-nums;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .input-rp > .input::-webkit-inner-spin-button,
+  .input-rp > .input::-webkit-outer-spin-button {
+    @apply m-0 appearance-none;
+  }
+  /* Cari catatan (F27): ikon kiri, tombol × kanan hanya saat ada isi. */
+  .cari {
+    @apply relative;
+  }
+  .cari-ikon {
+    @apply pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted;
+  }
+  .cari > .input {
+    @apply px-9;
+  }
+  .cari > .input::-webkit-search-cancel-button {
+    @apply appearance-none;
+  }
+  .cari-hapus {
+    @apply absolute top-1/2 right-1 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-body text-muted transition-colors duration-150 hover:bg-hover hover:text-primary;
+  }
+  .cari:has(> .input:placeholder-shown) .cari-hapus {
+    @apply hidden;
+  }
+  .segmented {
+    @apply flex;
+  }
+  .segmented > label {
+    @apply flex h-10 flex-1 cursor-pointer items-center justify-center border border-tertiary bg-card px-4 text-body-sm font-medium first:rounded-l-md last:rounded-r-md has-checked:border-primary has-checked:bg-primary has-checked:text-secondary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+  }
+  .segmented input,
+  .chip-filter input {
+    @apply sr-only;
+  }
+
+  .checkbox {
+    @apply inline-flex size-4.5 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-subtle bg-card text-secondary;
+  }
+  .checkbox[aria-checked="true"] {
+    @apply border-primary bg-primary;
+  }
+
+  /* Chips */
+  .chip {
+    @apply inline-flex h-6 items-center rounded-sm px-2 text-caption tracking-normal;
+  }
+  .chip-pemasukan {
+    @apply bg-success-bg text-success;
+  }
+  .chip-pengeluaran {
+    @apply bg-error-bg text-error;
+  }
+  .chip-transfer {
+    @apply bg-base text-info;
+  }
+  .chip-living {
+    @apply bg-primary text-secondary;
+  }
+  .chip-playing {
+    @apply border border-primary bg-secondary text-primary;
+  }
+  .chip-saving {
+    @apply bg-success-bg text-success;
+  }
+  /* Badge tipe section/template planning (F17). */
+  .chip-bulanan {
+    @apply bg-primary text-secondary;
+  }
+  .chip-event {
+    @apply border border-primary bg-secondary text-primary;
+  }
+  /* Grafik planning (F20): warna segmen donut sama dengan titik legenda; Sisa selalu terakhir. */
+  .dot {
+    @apply inline-block size-2 shrink-0 rounded-full;
+  }
+  .dot-living {
+    @apply bg-primary;
+  }
+  .dot-playing {
+    @apply bg-subtle;
+  }
+  .dot-saving {
+    @apply bg-success;
+  }
+  .dot-sisa {
+    @apply bg-tertiary;
+  }
+  .donut {
+    @apply relative size-35 shrink-0 lg:size-40;
+  }
+  .chip-baru {
+    @apply bg-base text-info;
+  }
+  .chip-filter {
+    @apply inline-flex h-8 cursor-pointer items-center rounded-sm border border-tertiary bg-card px-3 text-body-sm text-muted transition-colors duration-150 hover:border-subtle hover:bg-base hover:text-primary has-checked:border-primary has-checked:bg-primary has-checked:text-secondary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+  }
+  /* Chip sebagai link tab (Planning Bulanan/Belanja, plan Aktif/Arsip). */
+  .chip-filter[aria-current="page"] {
+    @apply border-primary bg-primary text-secondary;
+  }
+
+  /* Planning belanja (F23): grup/empty state tampil sesuai ada tidaknya baris, jadi tambah/hapus barang tanpa reload. */
+  .belanja-grup:not(:has(.list-baris)),
+  .belanja-barang:has(.list-baris) .belanja-kosong {
+    @apply hidden;
+  }
+  .progres {
+    @apply h-1 flex-1 overflow-hidden rounded-full bg-base;
+  }
+  .progres > div {
+    @apply h-full bg-primary;
+  }
+
+  /* Tables: di HP thead disembunyikan; tiap baris punya sel .sel-hp ringkas, sel lain .sel-desktop. */
+  .tabel-wrap {
+    @apply overflow-hidden rounded-lg border border-tertiary bg-card;
+  }
+  .tabel {
+    @apply w-full text-body-sm;
+  }
+  .tabel thead {
+    @apply hidden lg:table-header-group;
+  }
+  .tabel th {
+    @apply h-10 bg-hover px-4 text-left text-caption text-muted uppercase;
+  }
+  .tabel td {
+    @apply h-13 border-t border-base px-4 py-2;
+  }
+  .tabel tbody tr:first-child td {
+    @apply max-lg:border-t-0;
+  }
+  .tabel tbody tr {
+    @apply hover:bg-hover;
+  }
+  .nominal {
+    @apply text-right whitespace-nowrap tabular-nums;
+  }
+  .sel-desktop {
+    @apply hidden lg:table-cell;
+  }
+  .sel-hp {
+    @apply lg:hidden;
+  }
+  /* Baris "kosong" hilang begitu ada baris data (mis. setelah tambah via htmx). */
+  tbody:has(> tr[id]) > .baris-kosong,
+  .list:has(> [id]) > .baris-kosong {
+    @apply hidden;
+  }
+  /* Pilihan sumber planning / event (F17): satu baris per opsi. */
+  .radio-list {
+    @apply flex flex-col gap-2;
+  }
+  .radio-list > label {
+    @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-tertiary bg-card px-4 py-2 text-body-sm has-checked:border-primary;
+  }
+  .radio-list input {
+    @apply size-4 shrink-0 accent-primary;
+  }
+  /* Form buat planning: select template hanya untuk sumber "template bulanan lain". */
+  .form-buat-planning:not(:has([name="sumber"][value="template"]:checked)) .field-template {
+    @apply hidden;
+  }
+  /* Form tambah event: nama & pemasukan hanya untuk event baru (tanpa template). */
+  .form-event:has([name="template_id"]:checked:not([value=""])) .field-event-baru {
+    @apply hidden;
+  }
+  /* Tambah kategori cepat (F13): baris input nama hanya tampil saat opsi "+ Kategori baru" dipilih. */
+  .kategori-select:not(:has(option[value="baru"]:checked)) .kategori-baru {
+    @apply hidden;
+  }
+  /* Form item planning: tampilkan kategori atau rekening tujuan sesuai jenis yang dipilih. */
+  .form-item-planning:has([name="jenis"][value="transfer"]:checked) .field-kategori,
+  .form-item-planning:not(:has([name="jenis"][value="transfer"]:checked)) .field-rekening {
+    @apply hidden;
+  }
+
+  /* Grafik F14: tinggi area plot 200px (HP) / 240px; tabel data di <details> "Lihat tabel". */
+  .chart {
+    @apply relative h-50 lg:h-60;
+  }
+  .lihat-tabel {
+    @apply mt-4;
+  }
+  .lihat-tabel > summary {
+    @apply w-fit cursor-pointer text-body-sm font-medium text-muted hover:text-primary;
+  }
+  /* Tabel kecil (2-3 kolom): header tetap tampil di HP. */
+  .tabel-ringkas thead {
+    @apply table-header-group;
+  }
+
+  /* Import F15: area pilih file, warna baris preview, filter chip Semua/Error/Peringatan (tanpa JS). */
+  .pilih-file {
+    @apply flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed border-tertiary p-6 text-center text-body-sm text-muted hover:border-subtle;
+  }
+  .pilih-file input {
+    @apply max-w-full text-body-sm text-primary file:mr-3 file:h-8 file:cursor-pointer file:rounded-md file:border file:border-tertiary file:bg-secondary file:px-3 file:text-small file:font-medium file:text-primary;
+  }
+  .baris-error td {
+    @apply bg-error-bg;
+  }
+  .baris-peringatan td {
+    @apply bg-warning-bg;
+  }
+  .preview-import:has([value="error"]:checked) tbody tr:not(.baris-error),
+  .preview-import:has([value="peringatan"]:checked) tbody tr:not(.baris-peringatan) {
+    @apply hidden;
+  }
+
+  /* Heatmap F16: tabel kategori × bulan; skala 5 tingkat satu hue (design.md Heatmap Tahunan). */
+  .heatmap-wrap {
+    @apply overflow-x-auto;
+  }
+  .heatmap {
+    @apply border-separate border-spacing-0.5 text-caption tabular-nums;
+  }
+  .heatmap thead th {
+    @apply px-1 pb-1 text-center font-medium text-muted;
+  }
+  .heatmap thead th:first-child,
+  .heatmap tbody th,
+  .heatmap tfoot th {
+    @apply sticky left-0 z-10 max-w-40 truncate bg-card pr-3 text-left text-body-sm font-normal text-primary;
+  }
+  .heatmap tfoot th {
+    @apply font-semibold;
+  }
+  .heat {
+    @apply relative h-11 min-w-14 rounded-sm px-1 text-center;
+  }
+  .heat-0 {
+    @apply bg-base text-subtle;
+  }
+  .heat-1 {
+    @apply bg-tertiary text-primary;
+  }
+  .heat-2 {
+    @apply bg-subtle text-primary;
+  }
+  .heat-3 {
+    @apply bg-muted text-secondary;
+  }
+  .heat-4 {
+    @apply bg-info-text text-secondary;
+  }
+  .heat-5 {
+    @apply bg-primary text-secondary;
+  }
+  .heat-kosong {
+    @apply bg-card;
+  }
+  .heat-satu {
+    @apply outline-2 -outline-offset-2 outline-error;
+  }
+  .heat-tanda {
+    @apply absolute top-0.5 right-1 text-tiny;
+  }
+  .heat-total {
+    @apply px-2 text-right font-semibold whitespace-nowrap;
+  }
+  .heat-legenda {
+    @apply inline-block size-3;
+  }
+
+  /* Lists */
+  .list {
+    @apply overflow-hidden rounded-lg border border-tertiary bg-card;
+  }
+  .list-baris {
+    @apply flex min-h-14 items-center justify-between gap-4 border-t border-base px-4 py-2 first:border-t-0 hover:bg-hover;
+  }
+
+  /* Alerts & toast */
+  .alert {
+    @apply rounded-md border-l-3 p-4 text-body-sm;
+  }
+  .alert-success {
+    @apply border-success bg-success-bg text-success-text;
+  }
+  .alert-warning {
+    @apply border-warning bg-warning-bg text-warning-text;
+  }
+  .alert-error {
+    @apply border-error bg-error-bg text-error-text;
+  }
+  .alert-info {
+    @apply border-info bg-base text-info-text;
+  }
+  .toast-area {
+    @apply fixed right-4 bottom-20 z-50 flex flex-col items-end gap-2 lg:bottom-6;
+  }
+  .toast {
+    @apply shadow-md transition-opacity duration-200;
+  }
+
+  /* Modal */
+  .modal {
+    @apply m-auto rounded-lg bg-card p-6 text-primary shadow-md;
+    width: calc(100% - --spacing(8));
+    max-width: --spacing(120);
+  }
+
+  /* Bubble alat cepat + kalkulator (F22). Posisi (left/top) diatur alat.js; di bawah lg kalkulator jadi panel di atas bottom nav. */
+  .alat-bubble {
+    @apply fixed z-40 size-13 cursor-pointer touch-none rounded-full bg-primary/80 shadow-md select-none;
+  }
+  .alat-bubble::after {
+    @apply absolute inset-2.5 rounded-full ring-2 ring-secondary/60 ring-inset;
+    content: "";
+  }
+  .alat-bubble.digeser {
+    @apply bg-primary;
+  }
+  .alat-bubble.menempel {
+    @apply transition-[left,top] duration-200;
+  }
+  .alat-menu {
+    @apply fixed z-40 grid grid-cols-2 gap-1 rounded-lg border border-tertiary bg-card p-2 shadow-md;
+  }
+  .alat-menu-item {
+    @apply flex size-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-md text-[11px] font-medium text-primary not-disabled:hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .kalkulator {
+    @apply fixed inset-x-2 z-50 rounded-lg border border-tertiary bg-card p-4 text-primary shadow-md lg:right-auto lg:w-72;
+    @variant max-lg {
+      bottom: calc(64px + env(safe-area-inset-bottom) + --spacing(2));
+    }
+  }
+  .kalkulator-header {
+    @apply flex items-center justify-between lg:cursor-move lg:touch-none lg:select-none;
+  }
+  .kalkulator-display {
+    @apply mt-2 rounded-md bg-base p-4 text-right tabular-nums;
+  }
+  .kalkulator-ekspresi {
+    /* justify-end: ekspresi panjang terpotong di kiri, bagian terbaru tetap terlihat. */
+    @apply flex h-5 justify-end overflow-hidden text-small whitespace-nowrap text-muted;
+  }
+  .kalkulator-hasil {
+    @apply truncate text-amount;
+  }
+  .kalkulator-keypad {
+    @apply mt-3 grid grid-cols-4 gap-1.5;
+  }
+  .kal {
+    @apply h-12 cursor-pointer rounded-md border border-transparent text-body font-medium transition-colors duration-150;
+  }
+  .kal-angka {
+    @apply border-tertiary bg-secondary hover:border-primary;
+  }
+  .kal-op {
+    @apply bg-base font-semibold hover:bg-tertiary;
+  }
+  .kal-ghost {
+    @apply text-muted hover:bg-base hover:text-primary;
+  }
+  .alat-target {
+    @apply outline-2 outline-offset-0 outline-chart-pemasukan;
+  }
+}

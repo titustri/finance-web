@@ -1,0 +1,9 @@
+<tr id="kategori-{{.ID}}">
+    <td class="font-medium">{{.Nama}}</td>
+    <td>
+        <div class="flex justify-end gap-2">
+            <button type="button" class="btn btn-sm btn-ghost" hx-get="/kategori/{{.ID}}/edit" hx-target="#modal-isi">Edit</button>
+            <button type="button" class="btn btn-sm btn-destructive" data-hapus-url="/kategori/{{.ID}}" data-hapus-target="#kategori-{{.ID}}" data-hapus-judul="Hapus kategori {{.Nama}}?" data-hapus-teks="Kategori yang masih dipakai transaksi tidak bisa dihapus, tapi bisa diganti namanya.">Hapus</button>
+        </div>
+    </td>
+</tr>

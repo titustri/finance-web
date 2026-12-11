@@ -1,0 +1,73 @@
+<h2 id="modal-judul" class="text-h2">{{if .ID}}Edit{{else}}Catat{{end}} {{.Jenis}}</h2>
+{{if not .Rekening}}
+<div class="mt-6 text-center">
+    <p class="text-body text-muted">Belum ada rekening.</p>
+    <a href="/rekening/new" class="btn btn-primary mt-4">Tambah rekening</a>
+</div>
+{{else if and (eq .Jenis "transfer") (lt (len .Rekening) 2)}}
+<div class="mt-6 text-center">
+    <p class="text-body text-muted">Transfer butuh minimal 2 rekening.</p>
+    <a href="/rekening/new" class="btn btn-primary mt-4">Tambah rekening</a>
+</div>
+{{else}}
+<form class="mt-6 space-y-4" hx-disabled-elt="find button[type='submit']" {{if .ID}}hx-put="/transaksi/{{.ID}}" hx-target="#transaksi-{{.ID}}" hx-swap="outerHTML"{{else}}method="post" action="/transaksi" hx-post="/transaksi" {{if .Alat}}hx-swap="none"{{else}}hx-target="#transaksi-list" hx-swap="afterbegin"{{end}}{{end}}>
+    <input type="hidden" name="jenis" value="{{.Jenis}}">
+    {{if .Alat}}<input type="hidden" name="asal" value="alat">{{end}}
+    <div>
+        <label class="label" for="rekening_id">{{if eq .Jenis "pemasukan"}}Rekening tujuan{{else if eq .Jenis "pengeluaran"}}Rekening sumber{{else}}Rekening asal{{end}}</label>
+        <select class="input" id="rekening_id" name="rekening_id" required>
+            <option value="">Pilih rekening</option>
+            {{range .Rekening}}
+            <option value="{{.ID}}" {{if eq .ID $.RekeningID}}selected{{end}}>{{.NamaBank}}{{with .NamaRekening.String}} · {{.}}{{end}}</option>
+            {{end}}
+        </select>
+    </div>
+    {{if eq .Jenis "transfer"}}
+    <div>
+        <label class="label" for="rekening_tujuan_id">Rekening tujuan</label>
+        <select class="input" id="rekening_tujuan_id" name="rekening_tujuan_id" required>
+            <option value="">Pilih rekening</option>
+            {{range .Rekening}}
+            <option value="{{.ID}}" {{if eq .ID $.RekeningTujuanID}}selected{{end}}>{{.NamaBank}}{{with .NamaRekening.String}} · {{.}}{{end}}</option>
+            {{end}}
+        </select>
+    </div>
+    {{else}}
+    <div>
+        <label class="label" for="kategori_id">Kategori</label>
+        {{template "kategori_select.html" .PilihanKategori}}
+    </div>
+    {{end}}
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+            <label class="label" for="jumlah">Jumlah</label>
+            <div class="input-rp">
+                <span>Rp</span>
+                <input class="input" type="number" id="jumlah" data-uang name="jumlah" value="{{.Jumlah}}" min="1" step="1" inputmode="numeric" required>
+            </div>
+        </div>
+        {{if eq .Jenis "transfer"}}
+        <div>
+            <label class="label" for="biaya_admin">Biaya admin</label>
+            <div class="input-rp">
+                <span>Rp</span>
+                <input class="input" type="number" id="biaya_admin" data-uang name="biaya_admin" value="{{.BiayaAdmin}}" min="0" step="1" inputmode="numeric">
+            </div>
+        </div>
+        {{end}}
+        <div>
+            <label class="label" for="tanggal">Tanggal</label>
+            <input class="input" type="date" id="tanggal" name="tanggal" value="{{.Tanggal}}" required>
+        </div>
+    </div>
+    <div>
+        <label class="label" for="catatan">Catatan</label>
+        <input class="input" id="catatan" name="catatan" value="{{.Catatan}}" maxlength="255">
+    </div>
+    <div id="pesan-form">{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end gap-2">
+        <a href="/transaksi" class="btn btn-secondary" data-tutup-modal>Batal</a>
+        <button type="submit" class="btn btn-primary"><span class="label-idle">Simpan</span><span class="label-loading">Menyimpan...</span></button>
+    </div>
+</form>
+{{end}}

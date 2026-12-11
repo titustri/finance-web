@@ -1,0 +1,15 @@
+<form class="mt-4 space-y-4" method="post" action="/profil/username" hx-post="/profil/username" hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
+    <div>
+        <label class="label" for="username">Username baru</label>
+        <input class="input" id="username" name="username" value="{{.Username}}" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="50" required>
+    </div>
+    <div>
+        <label class="label" for="password_sekarang">Password sekarang</label>
+        <input class="input" type="password" id="password_sekarang" name="password_sekarang" autocomplete="current-password" required>
+    </div>
+    <div class="empty:hidden" data-pesan-error>{{with .Error}}{{template "error.html" .}}{{end}}</div>
+    <div class="flex justify-end">
+        <button type="submit" class="btn btn-primary"><span class="label-idle">Simpan username</span><span class="label-loading">Menyimpan...</span></button>
+    </div>
+</form>
+{{with .Login}}<p id="profil-login" class="mt-1 text-caption text-muted" hx-swap-oob="true">Login sebagai {{.}}</p>{{end}}

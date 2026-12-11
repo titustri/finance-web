@@ -1,0 +1,26 @@
+{{define "title"}}Kategori · Keuangan{{end}}
+{{define "menu-kategori"}}aktif{{end}}
+{{define "content"}}
+<h1 class="text-h1">Kategori</h1>
+{{with .Form}}<dialog class="modal" open>{{template "kategori_form.html" .}}</dialog>{{end}}
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+    {{range .Sections}}
+    <section>
+        <div class="flex items-center justify-between gap-4">
+            <h2 class="text-h2">{{.Judul}}</h2>
+            <a href="/kategori/new?jenis={{.Jenis}}" class="btn btn-sm btn-secondary" hx-get="/kategori/new?jenis={{.Jenis}}" hx-target="#modal-isi">Tambah</a>
+        </div>
+        <div class="tabel-wrap mt-4">
+            <table class="tabel">
+                <tbody id="kategori-list-{{.Jenis}}">
+                    <tr class="baris-kosong">
+                        <td colspan="2" class="py-8 text-center text-body text-muted">Belum ada kategori {{.Jenis}}.</td>
+                    </tr>
+                    {{range .List}}{{template "kategori_row.html" .}}{{end}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {{end}}
+</div>
+{{end}}
